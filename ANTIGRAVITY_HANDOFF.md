@@ -2,177 +2,62 @@
 
 > **Cómo usar este archivo con Antigravity:**
 > Abre la carpeta `PeixeEndCaps` como workspace en Antigravity y escribe:
-> *"Lee `ANTIGRAVITY_HANDOFF.md` para ponerte al día con el proyecto y ayúdame a [añadir el Set 6 de Guerreros Troll / modificar X / añadir una nueva función]."*
+> *"Haz `git pull`, lee `ANTIGRAVITY_HANDOFF.md` para ponerte al día con el proyecto y ayúdame a [añadir un nuevo set / modificar X / mejorar Y]."*
 
 ---
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v1.2.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que reemplaza los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por estatuas de guerreros esculpidas en **plata/peltre y bronce envejecido** siguiendo la estética clásica de la UI de WoW.
+**PeixeEndCaps** (v1.3.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que reemplaza los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **11 sets (22 estatuas individuales)** esculpidas en **plata/peltre y bronce envejecido** siguiendo la estética clásica de la UI de WoW.
 
-### Funcionalidades actuales
-- **5 sets completos (10 ilustraciones individuales sin bordes laterales verticales):**
-  1. **Set 1 — Murlocs: Guardianes de Escudo** (`set1_left.tga`, `set1_right.tga`)
-  2. **Set 2 — Murlocs: Berserkers de Furia** (`set2_left.tga`, `set2_right.tga`)
-  3. **Set 3 — Murlocs: Señores de la Guerra** (`set3_left.tga`, `set3_right.tga`)
-  4. **Set 4 — Guerreros Tauren** (`set4_left.tga`, `set4_right.tga`)
-  5. **Set 5 — Guerreros Orco** (`set5_left.tga`, `set5_right.tga`)
-- **Combinación libre 10×10:** se puede elegir **cualquiera de las ilustraciones** de forma independiente en el lado izquierdo o en el derecho (incluso repetir la misma en ambos lados).
-- **Espejado automático inteligente (`ns:ShouldFlipArtwork`):** si una textura nativa izquierda se coloca en el lado derecho (o viceversa), se voltea horizontalmente de forma automática para mirar hacia afuera de forma simétrica y mantenerse pegada al borde de la barra sin huecos. Los checkboxes manuales invierten ese espejado si el usuario quiere.
-- **Panel visual in-game (`/peixe`, `/pec`, `/peixeendcaps`)** y registro en **Esc → Opciones → AddOns → PeixeEndCaps**, con:
-  - Tarjetas visuales de sets rápidos (cuadrícula 3×2).
-  - Miniaturas clicables por lado (Izquierda / Derecha) con tooltips y botón «Igualar ambos (Izq.)».
-  - Botones para volver al arte de Blizzard (`default`) u ocultar ambos laterales (`hidden`).
-  - Sliders en tiempo real: **Escala** (`40%–200%`), **Opacidad** (`10%–100%`), **Separación X** (`-100..+100 px`), **Altura Y** (`-100..+100 px`).
-  - Opciones: voltear izquierda/derecha, mostrar aunque el arte de barra esté oculto en Modo Edición (`forceShow`), y perfil por cuenta (`PeixeEndCapsDB`) o por personaje (`PeixeEndCapsCharDB`).
+- **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 
----
+### Sets actuales (11 sets / 22 texturas `.tga` de 512×512 RGBA sin bordes verticales)
+1. **Murlocs — Guardianes de Escudo** (`set1_left.tga`, `set1_right.tga`)
+2. **Murlocs — Berserkers de Furia** (`set2_left.tga`, `set2_right.tga`)
+3. **Murlocs — Señores de la Guerra** (`set3_left.tga`, `set3_right.tga`)
+4. **Guerreros Tauren** (`set4_left.tga`, `set4_right.tga`)
+5. **Guerreros Orco** (`set5_left.tga`, `set5_right.tga`)
+6. **Guerreros Troll** (`set6_left.tga`, `set6_right.tga`)
+7. **Guerreros No-Muerto** (`set7_left.tga`, `set7_right.tga`)
+8. **Horda Guerrero (Emblemas)** (`set8_left.tga`, `set8_right.tga`)
+9. **Dragones Clásicos con Murloc Jinete** (`set9_left.tga`, `set9_right.tga`)
+10. **Ogros Guerreros** (`set10_left.tga`, `set10_right.tga`)
+11. **Lobos de Guerra (Bustos acorazados)** (`set11_left.tga`, `set11_right.tga`)
 
-## 2. Estructura de archivos
-
-```text
-PeixeEndCaps/
-├── PeixeEndCaps.toc         # Metadatos del addon (Interface: 16001 para WoW Forever)
-├── Core.lua                 # Registro de artworks/sets, hooks zero-taint, posicionamiento y comandos /peixe
-├── Options.lua              # Panel de opciones standalone movible + integración en Esc -> Opciones -> AddOns
-├── README.md                # Instrucciones de instalación y comandos para el usuario final
-├── ANTIGRAVITY_HANDOFF.md   # Este documento de contexto para continuar con Antigravity
-└── Textures/
-    ├── set1_left.tga        # Murloc Espada y Escudo Redondo (512x512 RGBA TGA)
-    ├── set1_right.tga       # Murloc Maza y Escudo Torre
-    ├── set2_left.tga        # Murloc Mandoble 2M
-    ├── set2_right.tga       # Murloc Doble Hacha
-    ├── set3_left.tga        # Murloc Martillo y Corona
-    ├── set3_right.tga       # Murloc Tridente y Cuerno
-    ├── set4_left.tga        # Tauren Gran Martillo 2M
-    ├── set4_right.tga       # Tauren Hacha y Escudo Tribal
-    ├── set5_left.tga        # Orco Gran Hacha
-    └── set5_right.tga       # Orco Espada y Hacha de Furia
-```
+### Funcionalidades del addon
+- **Combinación libre 22×22:** cualquiera de los 22 diseños se puede poner en la izquierda o en la derecha (incluso repetir el mismo en ambos lados).
+- **Espejado automático (`ns:ShouldFlipArtwork`):** al poner un diseño nativo izquierdo en la derecha (o viceversa), se espeja automáticamente para mirar hacia afuera y pegarse al borde de la barra sin huecos.
+- **Panel visual (`/peixe`, `/pec`, `/peixeendcaps`)** y **Esc → Opciones → AddOns → PeixeEndCaps**:
+  - Cuadrícula **4×3** de sets rápidos (hasta 12 sets sin cambiar tamaño de ventana `620×676`).
+  - Dos cuadrículas **8×3** de miniaturas clicables (hasta 24 diseños por lado).
+  - Sliders de **Escala**, **Opacidad**, **Separación X**, **Altura Y**, checkboxes de volteo manual, soporte cuando el arte está oculto en Modo Edición (`forceShow`) y perfil por cuenta o por personaje.
 
 ---
 
-## 3. Detalles técnicos clave (¡no romper!)
+## 2. Detalles técnicos clave (¡no romper!)
 
-1. **Compatibilidad con WoW Forever (`1.60.1`) y detección automática de EndCaps (`Core.lua`):**
-   - `ns:DetectBlizzEndCaps()` busca en orden de prioridad:
-     1. `MainActionBar.EndCaps` (`LeftEndCap`, `RightEndCap`) — Edit Mode moderno / Forever.
-     2. `MainMenuBar.EndCaps` (`LeftEndCap`, `RightEndCap`) — Variante Dragonflight / Forever.
-     3. `MainMenuBarArtFrame` (`LeftEndCap`, `RightEndCap`).
-     4. `MainMenuBarLeftEndCap` / `MainMenuBarRightEndCap` — Clásico.
-   - Si el arte de la barra está oculto en Modo Edición (o se marca `forceShow`), hace respaldo anclando a `ActionButton1` y `ActionButton12`.
-2. **Cero taint en combate:**
-   - **Nunca** llamar a `:Hide()` sobre las texturas/frames protegidos de Blizzard. En su lugar se usa `:SetAlpha(0)` sobre las regiones `LeftEndCap`/`RightEndCap` junto a `hooksecurefunc` (`SetAlpha`, `Show`, `SetAtlas`, `UpdateEndCaps`, `UpdateGridLayout`) con guardia de reentrada `isAdjustingBlizz`.
-3. **Plantillas UI obsoletas en clientes modernos (11.x / 12.x / Forever):**
-   - `OptionsSliderTemplate` fue eliminada en clientes modernos. Por eso `CreateStyledSlider` en `Options.lua` construye un `Slider` plano sin heredar plantillas obsoletas. Mantener ese enfoque.
-   - Para el registro en opciones de Blizzard se usa `Settings.RegisterCanvasLayoutCategory` con respaldo a `InterfaceOptions_AddCategory`.
-4. **Anclaje desde la base:**
-   - Los frames custom se anclan por `BOTTOMRIGHT` (izquierda) y `BOTTOMLEFT` (derecha) para que al cambiar la escala las estatuas crezcan **hacia arriba** desde la barra y nunca se hundan fuera de pantalla.
+1. **Detección multi-versión (`Core.lua` -> `ns:DetectBlizzEndCaps`):** soporta `MainActionBar.EndCaps`, `MainMenuBar.EndCaps`, `MainMenuBarArtFrame` y `MainMenuBarLeftEndCap`/`RightEndCap`, con respaldo a `ActionButton1`/`ActionButton12`.
+2. **Cero taint en combate:** nunca llamar a `:Hide()` en frames/regiones protegidas de Blizzard; usar `:SetAlpha(0)` + `hooksecurefunc` con la bandera `isAdjustingBlizz`.
+3. **Sin `OptionsSliderTemplate`:** eliminada en clientes modernos (11.x / 12.x / Forever). `CreateStyledSlider` en `Options.lua` construye sliders planos propios.
+4. **`.gitattributes` y `.pkgmeta`:** los `.tga` están marcados como `binary` en `.gitattributes` para que `core.autocrlf` nunca los corrompa; `.pkgmeta` excluye `ANTIGRAVITY_HANDOFF.md` y archivos de Git al empaquetar para CurseForge.
 
 ---
 
-## 4. Tarea pendiente inmediata: Añadir el Set 6 (Guerreros Troll)
+## 3. Cómo añadir nuevos sets en el futuro
 
-Quedó pendiente únicamente el **Set 6 — Guerreros Troll** (por límite temporal de cuota de generación de imágenes). Para añadirlo (o añadir cualquier otro set futuro):
+### A) Reglas de estilo visual (para prompts de generación)
+- Paleta estrictamente **pewter-silver + antiqued bronze** (sin colores vivos ni piel verde/azul).
+- Solo **pedestal horizontal inferior** esculpido estilo Warcraft (**SIN** bordes/marcos laterales verticales).
+- Fondo **verde chroma `#00FF00` completamente plano**, sin degradados ni sombras.
 
-### Paso A: Generar las 2 ilustraciones (`set6_left` y `set6_right`)
-Usa exactamente estos prompts con el generador de imágenes para mantener 100% la coherencia visual (misma paleta bronce/plata, **sin bordes laterales verticales**, solo pedestal horizontal abajo, fondo verde `#00FF00` plano):
+### B) Especificación de conversión a `.tga` (512×512, 32-bit BGRA sin comprimir)
+- Tamaño exacto `1,048,594` bytes (cabecera TGA tipo 2 + descriptor `0x28` top-left + 512×512×4 BGRA).
+- Chroma-key `#00FF00` con despill (`g <= max(r,b) + 0.012`), píxeles transparentes con RGB `(22, 20, 18)` para mipmaps limpios.
+- Margen `10 px`: `*_left.tga` alineado a `BOTTOMRIGHT`, `*_right.tga` alineado a `BOTTOMLEFT`.
 
-- **Prompt `set6_left` (Troll Guerrero — Lanza/Glaive y Escudo Tribal):**
-  > Generate a single 1:1 square World of Warcraft classic UI action bar LEFT end-cap ornamental sculpture asset.
-  > Subject: A fierce Jungle Troll Warrior sculpted as an ornate pewter-silver and antiqued bronze metallic relief statue — matching the exact weathered metallic silver-and-bronze color palette, relief shading, and hand-painted Blizzard Warcraft HUD sculpture aesthetic of the classic WoW action bar gryphon/wyvern end-caps.
-  > Pose & Gear (Set 6 Left - Jungle Troll Spear & Tribal Warshield Warrior): Standing firmly atop a flat, straight horizontal carved bronze-and-silver Warcraft scrollwork pedestal along the bottom edge ONLY (STRICTLY NO vertical side walls, NO vertical border pillars, NO picture frame around the sides — ONLY a flat horizontal bottom pedestal). Crouching and lunging dynamically toward the LEFT side of the frame. The lean, muscular Warcraft Jungle Troll warrior has long curved lower tusks, wild spiky mohawk crest, long pointed ears, tribal skull-and-tusk bronze-trimmed warrior shoulder pauldrons, armored bracers, and bare clawed troll feet (two toes forward) braced on the pedestal. One hand thrusts a long barbed war-spear/glaive forward to the left, and the other arm braces a rugged notched tribal bronze-and-iron warshield carved with a voodoo mask motif.
-  > Framing & Style: Full Troll warrior + spear + shield + flat horizontal pedestal completely contained inside the square frame with clean margin on all edges; nothing cut off. Classic Blizzard hand-painted 2D/2.5D UI metallic relief sculpture, ONLY pewter silver steel and aged warm bronze/gold trim (zero green or blue skin or bright colors).
-  > Background: Completely flat, solid, uniform pure bright chroma-key green (#00FF00) background with ZERO gradients, ZERO lighting on background, ZERO drop shadow, ZERO vignette, crisp sharp outer edges.
-
-- **Prompt `set6_right` (Troll Berserker — Doble Hacha de Guerra):**
-  > Generate a single 1:1 square World of Warcraft classic UI action bar RIGHT end-cap ornamental sculpture asset.
-  > Subject: A fierce Jungle Troll Berserker Warrior sculpted as an ornate pewter-silver and antiqued bronze metallic relief statue — matching the exact weathered metallic silver-and-bronze color palette, relief shading, and hand-painted Blizzard Warcraft HUD sculpture aesthetic of the classic WoW action bar gryphon/wyvern end-caps.
-  > Pose & Gear (Set 6 Right - Jungle Troll Dual Battleaxes Berserker): Standing firmly atop a flat, straight horizontal carved bronze-and-silver Warcraft scrollwork pedestal along the bottom edge ONLY (STRICTLY NO vertical side walls, NO vertical border pillars, NO picture frame around the sides — ONLY a flat horizontal bottom pedestal). Lunging aggressively toward the RIGHT side of the frame. The lean, muscular Warcraft Jungle Troll warrior has tall spiked mohawk crest, long curved tusks roaring fiercely, pointed ears, tribal tusk-and-bronze plate shoulder pauldrons, armored bracers, and bare clawed troll feet braced on the pedestal. It dual-wields two jagged tribal troll war-axes — one raised high overhead ready to strike and the other swung forward toward the right.
-  > Framing & Style: Full Troll warrior + both axes + flat horizontal pedestal completely contained inside the square frame with clean margin on all edges; nothing cut off. Classic Blizzard hand-painted 2D/2.5D UI metallic relief sculpture, ONLY pewter silver steel and aged warm bronze/gold trim (zero green or blue skin or bright colors).
-  > Background: Completely flat, solid, uniform pure bright chroma-key green (#00FF00) background with ZERO gradients, ZERO lighting on background, ZERO drop shadow, ZERO vignette, crisp sharp outer edges.
-
-### Paso B: Convertir las imágenes a `.tga` compatibles con WoW
-Especificación obligatoria de las texturas de `PeixeEndCaps`:
-- **Tamaño:** `512×512` px (potencia de 2).
-- **Formato:** `.tga` sin comprimir de **32 bits BGRA** (tipo 2, byte descriptor `0x28` = 8 bits alfa + origen superior-izquierdo, tamaño exacto `1,048,594` bytes).
-- **Chroma-key + despill:** eliminar `#00FF00`, des-premultiplicar bordes y neutralizar cualquier reflejo verde (`g <= max(r, b) + 0.012`), rellenando el RGB de píxeles con `alpha == 0` a `(22, 20, 18)` para que los mipmaps de WoW no generen halos.
-- **Alineación en el lienzo 512×512 (margen 10 px):**
-  - `*_left.tga`: alineado **abajo-derecha** (`BOTTOMRIGHT`) para pegarse al borde izquierdo de la barra.
-  - `*_right.tga`: alineado **abajo-izquierda** (`BOTTOMLEFT`) para pegarse al borde derecho de la barra.
-
-Script de Python de referencia (requiere `pillow` y `numpy`):
-
-```python
-import struct
-import numpy as np
-from PIL import Image
-
-def convert_to_wow_tga(src_path: str, out_tga: str, side: str, size: int = 512, margin: int = 10):
-    arr = np.asarray(Image.open(src_path).convert("RGB"), dtype=np.float32) / 255.0
-    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-
-    max_rb = np.maximum(r, b)
-    green_excess = g - max_rb
-    alpha = 1.0 - np.clip((green_excess - 0.06) / (0.28 - 0.06), 0.0, 1.0)
-    alpha = np.where(alpha < 0.03, 0.0, alpha)
-
-    safe_a = np.maximum(alpha, 0.08)
-    is_edge = (alpha > 0.0) & (alpha < 0.995)
-    r_out = np.where(is_edge, np.clip(r / safe_a, 0.0, 1.0), r)
-    b_out = np.where(is_edge, np.clip(b / safe_a, 0.0, 1.0), b)
-    g_out = np.where(is_edge, np.clip((g - (1.0 - alpha)) / safe_a, 0.0, 1.0), g)
-
-    g_despill = np.minimum(g_out, np.maximum(r_out, b_out) + 0.012)
-    g_out = np.where(green_excess > 0.015, g_despill, g_out)
-
-    r_out = np.where(alpha <= 0.0, 22.0 / 255.0, r_out)
-    g_out = np.where(alpha <= 0.0, 20.0 / 255.0, g_out)
-    b_out = np.where(alpha <= 0.0, 18.0 / 255.0, b_out)
-
-    rgba = np.stack([
-        np.clip(r_out * 255.0, 0, 255).astype(np.uint8),
-        np.clip(g_out * 255.0, 0, 255).astype(np.uint8),
-        np.clip(b_out * 255.0, 0, 255).astype(np.uint8),
-        np.clip(alpha * 255.0, 0, 255).astype(np.uint8),
-    ], axis=-1)
-    img = Image.fromarray(rgba, mode="RGBA")
-
-    ys, xs = np.where(rgba[:, :, 3] > 20)
-    cropped = img.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-    cw, ch = cropped.size
-    scale = min((size - 2 * margin) / cw, (size - 2 * margin) / ch)
-    resized = cropped.resize((int(round(cw * scale)), int(round(ch * scale))), Image.Resampling.LANCZOS)
-
-    canvas = Image.new("RGBA", (size, size), (22, 20, 18, 0))
-    py = size - margin - resized.height
-    px = (size - margin - resized.width) if side == "left" else margin
-    canvas.paste(resized, (px, py), resized)
-
-    out_rgba = np.asarray(canvas, dtype=np.uint8)
-    bgra = out_rgba[:, :, [2, 1, 0, 3]]
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, size, size, 32, 0x28)
-    with open(out_tga, "wb") as f:
-        f.write(header)
-        f.write(bgra.tobytes())
-```
-
-### Paso C: Registrar el Set 6 en Lua
-1. En **`Core.lua`**:
-   - Añadir `set6_left` y `set6_right` al final de `ns.ARTWORKS`.
-   - Añadir el preset `{ id = "troll", name = "Guerreros Troll", leftId = "set6_left", rightId = "set6_right", ... }` a `ns.PRESETS` (encaja automáticamente en el hueco 6 de la cuadrícula 3×2 de tarjetas).
-   - Añadir `elseif cmd == "6" or cmd == "troll" then ns:SelectPreset("troll") ...` en `SlashCmdList["PEIXEENDCAPS"]`.
-2. En **`Options.lua`**:
-   - En `CreateSideArtworkPicker`, cambiar `cols = 5`, `tileSize = 44`, `tileGap = 5` por **`cols = 6`, `tileSize = 38`, `tileGap = 4`** (`6*38 + 5*4 = 248 px`, cabe exactamente en las dos columnas de 12 miniaturas sin ensanchar la ventana de `574 px`).
-   - Actualizar el texto de ayuda al pie (`/peixe 1..6 | /peixe izq/der/ambos 1..12`).
-3. En **`PeixeEndCaps.toc`** y **`Core.lua`**: subir `Version` a `1.3.0`.
-
----
-
-## 5. Pruebas y depuración en WoW Forever
-
-- Copiar la carpeta `PeixeEndCaps/` en `World of Warcraft\_forever_\Interface\AddOns\PeixeEndCaps`.
-- Comandos útiles:
-  - `/peixe` — Abre el panel de opciones.
-  - `/peixe debug` — Imprime en chat qué marco Blizzard detectó (`MainActionBar.EndCaps`, `MainMenuBar.EndCaps`, etc.) y si está visible.
-  - `/reload` — Recarga el código Lua. *(Nota: si se sustituye un `.tga` existente con el mismo nombre mientras el juego está abierto, WoW cachea texturas y requiere reiniciar el cliente completo para ver el cambio).*
+### C) Registro en Lua
+- Añadir `setN_left` y `setN_right` a `ns.ARTWORKS` en `Core.lua`.
+- Añadir el set a `ns.PRESETS` y su alias a `SLASH_ALIASES` en `Core.lua`.
+- *(Nota: la cuadrícula de `Options.lua` soporta automáticamente hasta **12 sets / 24 diseños** sin cambiar ningún tamaño; a partir del set 13 habría que añadir paginación o un `ScrollFrame`).*
+- Subir `Version` en `PeixeEndCaps.toc` y `Core.lua`, actualizar `README.md`, hacer commit y `git push`.

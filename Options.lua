@@ -45,7 +45,7 @@ end
 
 local function CreateStyledSlider(parent, name, label, minVal, maxVal, step, formatFn, getVal, setVal, x, y, width)
     local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(width or 230, 42)
+    holder:SetSize(width or 270, 42)
     holder:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
 
     local title = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -58,7 +58,7 @@ local function CreateStyledSlider(parent, name, label, minVal, maxVal, step, for
 
     local slider = CreateFrame("Slider", name, holder)
     slider:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -15)
-    slider:SetSize(width or 230, 16)
+    slider:SetSize(width or 270, 16)
     slider:SetOrientation("HORIZONTAL")
     slider:SetMinMaxValues(minVal, maxVal)
     slider:SetValueStep(step)
@@ -142,18 +142,18 @@ local function CreatePresetCard(parent, preset, index, x, y, cardW, cardH)
     highlight:SetColorTexture(0.85, 0.70, 0.35, 0.12)
 
     local title = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    title:SetPoint("TOP", btn, "TOP", 0, -6)
+    title:SetPoint("TOP", btn, "TOP", 0, -5)
     title:SetText(index .. ". " .. preset.name)
 
-    local previewSize = 48
+    local previewSize = 40
     local leftTex = btn:CreateTexture(nil, "ARTWORK")
     leftTex:SetSize(previewSize, previewSize)
-    leftTex:SetPoint("TOPLEFT", btn, "TOPLEFT", 24, -22)
+    leftTex:SetPoint("TOPLEFT", btn, "TOPLEFT", 20, -20)
     leftTex:SetTexture(preset.left)
 
     local rightTex = btn:CreateTexture(nil, "ARTWORK")
     rightTex:SetSize(previewSize, previewSize)
-    rightTex:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -24, -22)
+    rightTex:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -20, -20)
     rightTex:SetTexture(preset.right)
 
     btn:SetScript("OnClick", function()
@@ -163,7 +163,7 @@ local function CreatePresetCard(parent, preset, index, x, y, cardW, cardH)
     btn:SetScript("OnEnter", function(self)
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText(preset.name, 0.95, 0.82, 0.45)
+            GameTooltip:SetText(index .. ". " .. preset.name, 0.95, 0.82, 0.45)
             GameTooltip:AddLine(preset.desc, 0.85, 0.85, 0.85, true)
             GameTooltip:Show()
         end
@@ -189,7 +189,7 @@ local function CreatePresetCard(parent, preset, index, x, y, cardW, cardH)
     return btn
 end
 
--- Cuadricula visual (5 columnas x 2 filas) para elegir CUALQUIER guerrero en un lateral
+-- Cuadricula compacta (8 columnas x 3 filas = hasta 24 miniaturas por lado)
 local function CreateSideArtworkPicker(parent, titleLabel, side, x, y)
     local dbKey = (side == "left") and "leftArt" or "rightArt"
     local flipKey = (side == "left") and "flipLeft" or "flipRight"
@@ -202,9 +202,9 @@ local function CreateSideArtworkPicker(parent, titleLabel, side, x, y)
     selectedLabel:SetPoint("LEFT", header, "RIGHT", 6, 0)
     selectedLabel:SetTextColor(0.88, 0.76, 0.45)
 
-    local cols = 5
-    local tileSize = 44
-    local tileGap = 5
+    local cols = 8
+    local tileSize = 32
+    local tileGap = 3
 
     for i, art in ipairs(ns.ARTWORKS) do
         local col = (i - 1) % cols
@@ -220,8 +220,8 @@ local function CreateSideArtworkPicker(parent, titleLabel, side, x, y)
         ApplyDarkBackdrop(tile, 0.35, 0.37, 0.42, 0.90)
 
         local tex = tile:CreateTexture(nil, "ARTWORK")
-        tex:SetPoint("TOPLEFT", tile, "TOPLEFT", 3, -3)
-        tex:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", -3, 3)
+        tex:SetPoint("TOPLEFT", tile, "TOPLEFT", 2, -2)
+        tex:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", -2, 2)
         tex:SetTexture(art.texture)
 
         local hl = tile:CreateTexture(nil, "HIGHLIGHT")
@@ -273,34 +273,34 @@ local function CreateSideArtworkPicker(parent, titleLabel, side, x, y)
 end
 
 local function PopulateOptionsContent(container, isStandalone)
-    local topY = isStandalone and -36 or -14
+    local topY = isStandalone and -34 or -12
 
     local subtitle = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     subtitle:SetPoint("TOPLEFT", container, "TOPLEFT", 18, topY)
-    subtitle:SetText("Guerreros en bronce y plata (Murlocs, Tauren y Orcos)  |cFF888888(v" .. ns.VERSION .. ")|r")
+    subtitle:SetText(#ns.PRESETS .. " sets (" .. #ns.ARTWORKS .. " adornos combinables en bronce y plata)  |cFF888888(v" .. ns.VERSION .. ")|r")
 
-    -- Seccion 1: Sets rapidos (3 columnas x 2 filas)
-    CreateSectionTitle(container, "1. Sets rapidos", 18, topY - 20)
+    -- Seccion 1: Sets rapidos (4 columnas x 3 filas = hasta 12 sets)
+    CreateSectionTitle(container, "1. Sets rapidos", 18, topY - 18)
 
-    local cardW, cardH, gapX, gapY = 172, 78, 10, 8
+    local cardW, cardH, gapX, gapY = 140, 66, 8, 6
     for i, preset in ipairs(ns.PRESETS) do
-        local col = (i - 1) % 3
-        local row = math.floor((i - 1) / 3)
+        local col = (i - 1) % 4
+        local row = math.floor((i - 1) / 4)
         local cx = 18 + col * (cardW + gapX)
-        local cy = topY - 38 - row * (cardH + gapY)
+        local cy = topY - 34 - row * (cardH + gapY)
         CreatePresetCard(container, preset, i, cx, cy, cardW, cardH)
     end
 
-    -- Seccion 2: Combinacion libre (10 miniaturas clicables por lado)
-    local mixTitleY = topY - 212
-    CreateSectionTitle(container, "2. Combinacion libre (elige cualquiera de los " .. #ns.ARTWORKS .. " guerreros en cada lado)", 18, mixTitleY)
+    -- Seccion 2: Combinacion libre (hasta 24 miniaturas clicables por lado)
+    local mixTitleY = topY - 252
+    CreateSectionTitle(container, "2. Combinacion libre (elige cualquiera de los " .. #ns.ARTWORKS .. " disenos en cada lado)", 18, mixTitleY)
 
-    CreateSideArtworkPicker(container, "Izquierda:", "left", 18, mixTitleY - 18)
-    CreateSideArtworkPicker(container, "Derecha:", "right", 300, mixTitleY - 18)
+    CreateSideArtworkPicker(container, "Izquierda:", "left", 18, mixTitleY - 16)
+    CreateSideArtworkPicker(container, "Derecha:", "right", 324, mixTitleY - 16)
 
-    local modeY = mixTitleY - 134
+    local modeY = mixTitleY - 142
     local mirrorBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    mirrorBtn:SetSize(160, 22)
+    mirrorBtn:SetSize(165, 22)
     mirrorBtn:SetPoint("TOPLEFT", container, "TOPLEFT", 18, modeY)
     mirrorBtn:SetText("Igualar ambos (Izq.)")
     mirrorBtn:SetScript("OnClick", function()
@@ -309,7 +309,7 @@ local function PopulateOptionsContent(container, isStandalone)
     end)
 
     local defaultBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    defaultBtn:SetSize(150, 22)
+    defaultBtn:SetSize(155, 22)
     defaultBtn:SetPoint("LEFT", mirrorBtn, "RIGHT", 8, 0)
     defaultBtn:SetText("Por defecto (Blizzard)")
     defaultBtn:SetScript("OnClick", function()
@@ -317,7 +317,7 @@ local function PopulateOptionsContent(container, isStandalone)
     end)
 
     local hideBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    hideBtn:SetSize(120, 22)
+    hideBtn:SetSize(125, 22)
     hideBtn:SetPoint("LEFT", defaultBtn, "RIGHT", 8, 0)
     hideBtn:SetText("Ocultar ambos")
     hideBtn:SetScript("OnClick", function()
@@ -325,7 +325,7 @@ local function PopulateOptionsContent(container, isStandalone)
     end)
 
     local statusText = container:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    statusText:SetPoint("LEFT", hideBtn, "RIGHT", 8, 0)
+    statusText:SetPoint("LEFT", hideBtn, "RIGHT", 10, 0)
     AddRefresh(function()
         local db = ns:GetDB()
         if db.mode == "default" then
@@ -342,7 +342,7 @@ local function PopulateOptionsContent(container, isStandalone)
     CreateSectionTitle(container, "3. Escala, posicion y opacidad", 18, slidersTitleY)
 
     local prefix = isStandalone and "PeixeOptWin_" or "PeixeOptBlizz_"
-    local row1Y = slidersTitleY - 18
+    local row1Y = slidersTitleY - 16
     local row2Y = row1Y - 46
 
     CreateStyledSlider(
@@ -350,7 +350,7 @@ local function PopulateOptionsContent(container, isStandalone)
         function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end,
         function() return ns:GetDB().scale end,
         function(v) ns:GetDB().scale = v end,
-        18, row1Y, 245
+        18, row1Y, 270
     )
 
     CreateStyledSlider(
@@ -358,7 +358,7 @@ local function PopulateOptionsContent(container, isStandalone)
         function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end,
         function() return ns:GetDB().alpha end,
         function(v) ns:GetDB().alpha = v end,
-        295, row1Y, 245
+        330, row1Y, 270
     )
 
     CreateStyledSlider(
@@ -366,7 +366,7 @@ local function PopulateOptionsContent(container, isStandalone)
         function(v) return string.format("%d px", v) end,
         function() return ns:GetDB().offsetX end,
         function(v) ns:GetDB().offsetX = v end,
-        18, row2Y, 245
+        18, row2Y, 270
     )
 
     CreateStyledSlider(
@@ -374,11 +374,11 @@ local function PopulateOptionsContent(container, isStandalone)
         function(v) return string.format("%d px", v) end,
         function() return ns:GetDB().offsetY end,
         function(v) ns:GetDB().offsetY = v end,
-        295, row2Y, 245
+        330, row2Y, 270
     )
 
-    -- Seccion 4: Opciones adicionales
-    local checkTitleY = row2Y - 50
+    -- Seccion 4: Opciones adicionales (2x2 compacto)
+    local checkTitleY = row2Y - 48
     CreateSectionTitle(container, "4. Opciones adicionales", 18, checkTitleY)
 
     CreateStyledCheckbox(
@@ -392,11 +392,11 @@ local function PopulateOptionsContent(container, isStandalone)
         container, "Voltear adorno derecho",
         function() return ns:GetDB().flipRight end,
         function(v) ns:GetDB().flipRight = v end,
-        285, checkTitleY - 16
+        328, checkTitleY - 16
     )
 
     CreateStyledCheckbox(
-        container, "Mostrar aunque el arte de barra este oculto (Modo Edicion)",
+        container, "Mostrar si arte de barra esta oculto (Modo Edicion)",
         function() return ns:GetDB().forceShow end,
         function(v) ns:GetDB().forceShow = v end,
         16, checkTitleY - 38
@@ -406,12 +406,12 @@ local function PopulateOptionsContent(container, isStandalone)
         container, "Guardar configuracion solo para este personaje",
         function() return ns:IsPerChar() end,
         function(v) ns:SetPerChar(v) end,
-        16, checkTitleY - 60
+        328, checkTitleY - 38
     )
 
     local resetBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
     resetBtn:SetSize(165, 24)
-    resetBtn:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -18, 14)
+    resetBtn:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -18, 12)
     resetBtn:SetText("Restablecer valores")
     resetBtn:SetScript("OnClick", function()
         ns:ResetProfile()
@@ -420,15 +420,15 @@ local function PopulateOptionsContent(container, isStandalone)
     end)
 
     local tip = container:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    tip:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 18, 19)
-    tip:SetText("Comandos: /peixe  |  /peixe 1..5  |  /peixe izq/der/ambos 1..10")
+    tip:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 18, 17)
+    tip:SetText("Comandos: /peixe  |  /peixe 1.." .. #ns.PRESETS .. "  |  /peixe izq/der/ambos 1.." .. #ns.ARTWORKS)
 end
 
 local function CreateStandaloneWindow()
     if optionsWindow then return optionsWindow end
 
     local f = CreateFrame("Frame", "PeixeEndCapsOptionsWindow", UIParent)
-    f:SetSize(574, 650)
+    f:SetSize(620, 676)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
@@ -444,7 +444,7 @@ local function CreateStandaloneWindow()
     end
 
     local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", f, "TOPLEFT", 18, -14)
+    title:SetPoint("TOPLEFT", f, "TOPLEFT", 18, -12)
     title:SetText("|cFFD4A857Peixe|r|cFFC8D0D8EndCaps|r")
 
     local closeBtn = CreateFrame("Button", nil, f, "UIPanelCloseButton")
@@ -468,12 +468,12 @@ local function RegisterBlizzardSettings()
     blizzPanel.name = "PeixeEndCaps"
 
     local header = blizzPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    header:SetPoint("TOPLEFT", blizzPanel, "TOPLEFT", 18, -14)
+    header:SetPoint("TOPLEFT", blizzPanel, "TOPLEFT", 18, -12)
     header:SetText("|cFFD4A857Peixe|r|cFFC8D0D8EndCaps|r")
 
     local subHolder = CreateFrame("Frame", nil, blizzPanel)
     subHolder:SetPoint("TOPLEFT", blizzPanel, "TOPLEFT", 0, -24)
-    subHolder:SetSize(574, 632)
+    subHolder:SetSize(620, 654)
 
     PopulateOptionsContent(subHolder, false)
 

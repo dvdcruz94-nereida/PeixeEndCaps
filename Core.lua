@@ -3,7 +3,7 @@ local ADDON_NAME, ns = ...
 local TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "1.2.0"
+ns.VERSION = "1.3.0"
 
 -- Todas las ilustraciones individuales disponibles para cualquier lateral (izquierdo o derecho)
 ns.ARTWORKS = {
@@ -77,6 +77,90 @@ ns.ARTWORKS = {
         texture = TEX_PATH .. "set5_right.tga",
         naturalSide = "right",
     },
+    {
+        id = "set6_left",
+        shortName = "Troll: Lanza y Escudo",
+        name = "Guerrero Troll: Lanza y Escudo Vudu",
+        texture = TEX_PATH .. "set6_left.tga",
+        naturalSide = "left",
+    },
+    {
+        id = "set6_right",
+        shortName = "Troll: Doble Hacha",
+        name = "Guerrero Troll: Berserker Doble Hacha",
+        texture = TEX_PATH .. "set6_right.tga",
+        naturalSide = "right",
+    },
+    {
+        id = "set7_left",
+        shortName = "No-Muerto: Mandoble",
+        name = "Guerrero No-Muerto: Mandoble a Dos Manos",
+        texture = TEX_PATH .. "set7_left.tga",
+        naturalSide = "left",
+    },
+    {
+        id = "set7_right",
+        shortName = "No-Muerto: Escudo Ataud",
+        name = "Guerrero No-Muerto: Escudo Ataud y Hacha",
+        texture = TEX_PATH .. "set7_right.tga",
+        naturalSide = "right",
+    },
+    {
+        id = "set8_left",
+        shortName = "Horda: Hachas Cruzadas",
+        name = "Emblema Horda Guerrero: Hachas y Cadenas",
+        texture = TEX_PATH .. "set8_left.tga",
+        naturalSide = "left",
+    },
+    {
+        id = "set8_right",
+        shortName = "Horda: Escudo y Espadas",
+        name = "Emblema Horda Guerrero: Escudo, Yelmo y Espadas",
+        texture = TEX_PATH .. "set8_right.tga",
+        naturalSide = "right",
+    },
+    {
+        id = "set9_left",
+        shortName = "Dragon Murloc: Espada",
+        name = "Dragon Clasico con Murloc Jinete (Espada)",
+        texture = TEX_PATH .. "set9_left.tga",
+        naturalSide = "left",
+    },
+    {
+        id = "set9_right",
+        shortName = "Dragon Murloc: Hacha",
+        name = "Dragon Clasico con Murloc Jinete (Hacha y Escudo)",
+        texture = TEX_PATH .. "set9_right.tga",
+        naturalSide = "right",
+    },
+    {
+        id = "set10_left",
+        shortName = "Ogro: Gran Maza 2M",
+        name = "Ogro Guerrero: Senor de Guerra con Maza de Pinchos",
+        texture = TEX_PATH .. "set10_left.tga",
+        naturalSide = "left",
+    },
+    {
+        id = "set10_right",
+        shortName = "Ogro Dos Cabezas",
+        name = "Ogro Guerrero: Gladiador de Dos Cabezas",
+        texture = TEX_PATH .. "set10_right.tga",
+        naturalSide = "right",
+    },
+    {
+        id = "set11_left",
+        shortName = "Lobo: Collar Pinchos",
+        name = "Lobo de Guerra: Busto Acorazado Encadenado",
+        texture = TEX_PATH .. "set11_left.tga",
+        naturalSide = "left",
+    },
+    {
+        id = "set11_right",
+        shortName = "Lobo: Aullido de Guerra",
+        name = "Lobo de Guerra: Busto Rugiente con Barda",
+        texture = TEX_PATH .. "set11_right.tga",
+        naturalSide = "right",
+    },
 }
 
 ns.ARTWORK_BY_ID = {}
@@ -130,6 +214,60 @@ ns.PRESETS = {
         rightId = "set5_right",
         left = TEX_PATH .. "set5_left.tga",
         right = TEX_PATH .. "set5_right.tga",
+    },
+    {
+        id = "troll",
+        name = "Guerreros Troll",
+        desc = "Lanza/escudo vudu + Doble hacha",
+        leftId = "set6_left",
+        rightId = "set6_right",
+        left = TEX_PATH .. "set6_left.tga",
+        right = TEX_PATH .. "set6_right.tga",
+    },
+    {
+        id = "nomuerto",
+        name = "No-Muertos",
+        desc = "Mandoble 2M + Escudo ataud y hacha",
+        leftId = "set7_left",
+        rightId = "set7_right",
+        left = TEX_PATH .. "set7_left.tga",
+        right = TEX_PATH .. "set7_right.tga",
+    },
+    {
+        id = "horda",
+        name = "Horda Guerrero",
+        desc = "Emblema Horda con hachas, escudo y yelmo",
+        leftId = "set8_left",
+        rightId = "set8_right",
+        left = TEX_PATH .. "set8_left.tga",
+        right = TEX_PATH .. "set8_right.tga",
+    },
+    {
+        id = "murloc_dragon",
+        name = "Dragones Murloc",
+        desc = "Dragones clasicos montados por Murlocs Guerreros",
+        leftId = "set9_left",
+        rightId = "set9_right",
+        left = TEX_PATH .. "set9_left.tga",
+        right = TEX_PATH .. "set9_right.tga",
+    },
+    {
+        id = "ogro",
+        name = "Ogros Guerreros",
+        desc = "Ogro con gran maza + Ogro gladiador de dos cabezas",
+        leftId = "set10_left",
+        rightId = "set10_right",
+        left = TEX_PATH .. "set10_left.tga",
+        right = TEX_PATH .. "set10_right.tga",
+    },
+    {
+        id = "lobos",
+        name = "Lobos de Guerra",
+        desc = "Bustos acorazados de lobos de guerra en bronce y plata",
+        leftId = "set11_left",
+        rightId = "set11_right",
+        left = TEX_PATH .. "set11_left.tga",
+        right = TEX_PATH .. "set11_right.tga",
     },
 }
 
@@ -494,31 +632,49 @@ SLASH_PEIXEENDCAPS1 = "/peixe"
 SLASH_PEIXEENDCAPS2 = "/pec"
 SLASH_PEIXEENDCAPS3 = "/peixeendcaps"
 
+local SLASH_ALIASES = {
+    escudo = "escudo",
+    furia = "furia",
+    berserker = "furia",
+    guerra = "guerra",
+    warlord = "guerra",
+    tauren = "tauren",
+    orco = "orco",
+    orc = "orco",
+    troll = "troll",
+    nomuerto = "nomuerto",
+    undead = "nomuerto",
+    forsaken = "nomuerto",
+    horda = "horda",
+    horde = "horda",
+    dragon = "murloc_dragon",
+    murloc_dragon = "murloc_dragon",
+    ogro = "ogro",
+    ogre = "ogro",
+    lobos = "lobos",
+    lobo = "lobos",
+    wolf = "lobos",
+}
+
 SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
     local msg = strtrim(string.lower(rawMsg or ""))
     local cmd, arg = msg:match("^(%S+)%s*(.*)$")
     cmd = cmd or ""
     arg = strtrim(arg or "")
 
+    local numCmd = tonumber(cmd)
     if cmd == "" or cmd == "config" or cmd == "options" or cmd == "opciones" then
         if ns.ToggleOptionsWindow then
             ns:ToggleOptionsWindow()
         end
-    elseif cmd == "1" or cmd == "escudo" then
-        ns:SelectPreset("escudo")
-        ns:Print("Diseno aplicado: Murlocs Guardianes de Escudo.")
-    elseif cmd == "2" or cmd == "furia" or cmd == "berserker" then
-        ns:SelectPreset("furia")
-        ns:Print("Diseno aplicado: Murlocs Berserkers de Furia.")
-    elseif cmd == "3" or cmd == "guerra" or cmd == "warlord" then
-        ns:SelectPreset("guerra")
-        ns:Print("Diseno aplicado: Murlocs Senores de la Guerra.")
-    elseif cmd == "4" or cmd == "tauren" then
-        ns:SelectPreset("tauren")
-        ns:Print("Diseno aplicado: Guerreros Tauren.")
-    elseif cmd == "5" or cmd == "orco" or cmd == "orc" then
-        ns:SelectPreset("orco")
-        ns:Print("Diseno aplicado: Guerreros Orco.")
+    elseif numCmd and ns.PRESETS[numCmd] then
+        local preset = ns.PRESETS[numCmd]
+        ns:SelectPreset(preset.id)
+        ns:Print("Diseno aplicado: " .. preset.name .. ".")
+    elseif SLASH_ALIASES[cmd] and ns.PRESET_BY_ID[SLASH_ALIASES[cmd]] then
+        local preset = ns.PRESET_BY_ID[SLASH_ALIASES[cmd]]
+        ns:SelectPreset(preset.id)
+        ns:Print("Diseno aplicado: " .. preset.name .. ".")
     elseif cmd == "izq" or cmd == "left" or cmd == "der" or cmd == "right" or cmd == "ambos" or cmd == "both" then
         local idx = tonumber(arg)
         local art = idx and ns.ARTWORKS[idx] or ns.ARTWORK_BY_ID[arg]
@@ -529,7 +685,7 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
             local sideTxt = side == "left" and "Izquierda" or (side == "right" and "Derecha" or "Ambos lados")
             ns:Print(sideTxt .. " -> " .. art.name)
         else
-            ns:Print("Indica un numero del 1 al " .. #ns.ARTWORKS .. " (ej: /peixe izq 7, /peixe der 9, /peixe ambos 10).")
+            ns:Print("Indica un numero del 1 al " .. #ns.ARTWORKS .. " (ej: /peixe izq 17, /peixe der 14, /peixe ambos 15).")
         end
     elseif cmd == "default" or cmd == "blizzard" or cmd == "off" then
         ns:SelectPreset("default")
@@ -550,10 +706,8 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
     else
         ns:Print("Comandos disponibles:")
         ns:Print("  /peixe  - Abre el panel de configuracion")
-        ns:Print("  /peixe 1..5  (o escudo, furia, guerra, tauren, orco)  - Sets rapidos")
-        ns:Print("  /peixe izq <1-" .. #ns.ARTWORKS .. "> | der <1-" .. #ns.ARTWORKS .. "> | ambos <1-" .. #ns.ARTWORKS .. ">  - Combinacion libre")
-        ns:Print("  /peixe default  - Restaura los dragones originales")
-        ns:Print("  /peixe ocultar  - Oculta los laterales")
-        ns:Print("  /peixe reset  - Restablece escala y posicion")
+        ns:Print("  /peixe 1.." .. #ns.PRESETS .. " (o troll, nomuerto, horda, dragon, tauren, orco...)")
+        ns:Print("  /peixe izq <1-" .. #ns.ARTWORKS .. "> | der <1-" .. #ns.ARTWORKS .. "> | ambos <1-" .. #ns.ARTWORKS .. ">")
+        ns:Print("  /peixe default | ocultar | reset")
     end
 end
