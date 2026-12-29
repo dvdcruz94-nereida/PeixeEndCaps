@@ -81,7 +81,7 @@
    Las pestañas, tarjetas, miniaturas y comandos salen solos.
 3. **Categoría nueva:** una línea más en `ns.CATEGORIES`. Las pestañas se reparten el ancho.
 4. **Movimiento (opcional):** lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets 12–17 sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
-5. Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`.
+5. Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`: se publica sola (ver el apartado 4).
 
 ---
 
@@ -89,11 +89,8 @@
 
 El repositorio está conectado a CurseForge mediante `.github/workflows/release.yml` (`BigWigsMods/packager@v2`), `.pkgmeta` y `## X-Curse-Project-ID: 1916328` en `PeixeEndCaps.toc`.
 
-- Los commits normales a `main` **no** publican nada en CurseForge (para poder probar tranquilos).
-- Para publicar una nueva versión a todos los jugadores:
-  ```powershell
-  git tag v1.4.0
-  git push origin v1.4.0
-  ```
-  *(O crear una Release desde GitHub con el tag `vX.Y.Z`.)*
+- **Para publicar basta con subir el número de versión** en `PeixeEndCaps.toc` y en `Core.lua` (los dos iguales) y hacer `git push` a `main`. `.github/workflows/auto-tag.yml` ve que esa versión no tiene etiqueta, crea `vX.Y.Z` y lanza la publicación. No hace falta crear etiquetas a mano.
+- Los commits que **no** cambian la versión no publican nada (para poder probar tranquilos).
+- Si las dos versiones no coinciden, la ejecución falla con un aviso y no se publica.
+- También sigue valiendo subir la etiqueta a mano (`git tag vX.Y.Z` y `git push origin vX.Y.Z`): no se publica dos veces.
 - GitHub Actions empaquetará el `.zip` limpio (excluyendo `ANTIGRAVITY_HANDOFF.md` y archivos de Git), lo adjuntará a la Release de GitHub y lo subirá automáticamente a CurseForge usando el secreto `CF_API_KEY`.
