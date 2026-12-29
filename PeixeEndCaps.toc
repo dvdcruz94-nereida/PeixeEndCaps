@@ -2,7 +2,7 @@
 ## Title: |cFFD4A857Peixe|r|cFFC0C8D0EndCaps|r
 ## Notes: Cambia los grifos de la barra de acción por adornos de varios estilos (clásicos, fantasía, píxel art, realistas y artísticos), combinables libremente.
 ## Author: Peixe
-## Version: 1.4.0
+## Version: 1.5.0
 ## X-Curse-Project-ID: 1916328
 ## SavedVariables: PeixeEndCapsDB
 ## SavedVariablesPerCharacter: PeixeEndCapsCharDB

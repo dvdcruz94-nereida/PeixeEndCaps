@@ -8,7 +8,7 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v1.4.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **17 sets (34 ilustraciones)** repartidos en **5 categorías de estilo**.
+**PeixeEndCaps** (v1.5.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **20 sets (40 ilustraciones)** repartidos en **5 categorías de estilo**.
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 - **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
@@ -31,10 +31,10 @@
 | Fantasía (`fantasia`) | 12 Luz y Sombra · 13 Los dos loas |
 | Píxel art (`pixel`) | 14 Antes y después |
 | Realistas (`realistas`) | 15 OOM (neón) · 16 El gran robo del maná (plastilina) |
-| Artísticos (`artisticos`) | 17 El santo troll (vidriera) |
+| Artísticos (`artisticos`) | 17 El santo troll (vidriera) · 18 La gran ola de maná (estampa japonesa) · 19 Torneo de caracoles (códice medieval) · 20 Teatro de sombras (marionetas) |
 
 ### Funcionalidades del addon
-- **Combinación libre 34×34:** cualquier diseño en la izquierda o en la derecha, aunque sean de categorías distintas.
+- **Combinación libre 40×40:** cualquier diseño en la izquierda o en la derecha, aunque sean de categorías distintas.
 - **Espejado automático (`ns:ShouldFlipArtwork`):** al poner un diseño nativo izquierdo en la derecha (o viceversa), se espeja para mirar hacia afuera y pegarse a la barra. Los diseños con texto llevan `mirror = false` (si no, «OOM» se lee «MOO»).
 - **Movimiento suave**, con casilla en el panel y `/peixe movimiento`.
 - **Panel (`/peixe`)**: una pestaña por categoría. Las tarjetas y miniaturas cambian de tamaño según cuántos sets haya, y con más de 12 en una categoría salen flechas de página. No hay que recolocar nada al añadir sets.
@@ -74,13 +74,13 @@
    {
        id = "miset", category = "fantasia", aliases = { "otronombre" },
        name = "Mi set", desc = "Qué se ve a la izquierda + qué se ve a la derecha",
-       left  = { file = "set18_left",  short = "Nombre corto", name = "Nombre largo" },
-       right = { file = "set18_right", short = "Nombre corto", name = "Nombre largo" },
+       left  = { file = "set21_left",  short = "Nombre corto", name = "Nombre largo" },
+       right = { file = "set21_right", short = "Nombre corto", name = "Nombre largo" },
    },
    ```
    Las pestañas, tarjetas, miniaturas y comandos salen solos.
 3. **Categoría nueva:** una línea más en `ns.CATEGORIES`. Las pestañas se reparten el ancho.
-4. **Movimiento (opcional):** lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets 12–17 sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
+4. **Movimiento (opcional):** lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets 12–20 sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
 5. Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`: se publica sola (ver el apartado 4).
 
 ---

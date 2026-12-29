@@ -32,7 +32,7 @@ ns.CATEGORIES = {
     { id = "fantasia",   name = "Fantasía",   desc = "Ilustración a todo color" },
     { id = "pixel",      name = "Píxel art",  desc = "Como en las consolas de 16 bits" },
     { id = "realistas",  name = "Realistas",  desc = "Objetos y muñecos que parecen de verdad" },
-    { id = "artisticos", name = "Artísticos", desc = "Vidrieras y otras técnicas de arte" },
+    { id = "artisticos", name = "Artísticos", desc = "Vidriera, estampa japonesa, códice medieval, marionetas…" },
 }
 
 ns.SETS = {
@@ -220,6 +220,65 @@ ns.SETS = {
             fx = {
                 { kind = "glow", file = "set17_right_fx1", min = 0.00, max = 0.85, period = 4.8 },
                 { kind = "glow", file = "set17_right_fx2", min = 0.10, max = 1.00, period = 2.2 },
+            },
+        },
+    },
+    {
+        id = "granola", category = "artisticos", aliases = { "ola", "japon", "surf" },
+        name = "La gran ola de maná", desc = "Estampa japonesa: troll surfista + carpa con colmillos de troll",
+        left = {
+            file = "set18_left", short = "Ola: Troll Surfista", name = "Gran Ola de Maná: Troll Surfista",
+            fx = {
+                { kind = "glow", file = "set18_left_fx1", min = 0.00, max = 0.85, period = 4.6, phase = 0.00 },
+                { kind = "glow", file = "set18_left_fx2", min = 0.00, max = 0.85, period = 4.6, phase = 0.67 },
+                { kind = "glow", file = "set18_left_fx3", min = 0.00, max = 0.85, period = 4.6, phase = 0.33 },
+                { kind = "motes", x = 55, y = 80, w = 66, rise = 16, n = 8, size = 1.7, period = 3.6, color = { 0.90, 0.96, 1.00 } },
+            },
+        },
+        right = {
+            file = "set18_right", short = "Ola: Carpa Troll", name = "Gran Ola de Maná: Carpa con Colmillos",
+            fx = {
+                { kind = "glow", file = "set18_right_fx1", min = 0.00, max = 0.85, period = 4.6, phase = 0.00 },
+                { kind = "glow", file = "set18_right_fx2", min = 0.00, max = 0.85, period = 4.6, phase = 0.67 },
+                { kind = "glow", file = "set18_right_fx3", min = 0.00, max = 0.85, period = 4.6, phase = 0.33 },
+                { kind = "motes", x = 45, y = 80, w = 66, rise = 16, n = 8, size = 1.7, period = 3.6, color = { 0.90, 0.96, 1.00 } },
+            },
+        },
+    },
+    {
+        id = "caracoles", category = "artisticos", aliases = { "caracol", "codice" },
+        name = "Torneo de caracoles", desc = "Códice medieval: santo troll en caracol + murloc caballero en caracol",
+        left = {
+            file = "set19_left", short = "Códice: Santo Troll", name = "Códice Medieval: Santo Troll en Caracol",
+            fx = {
+                { kind = "glow", file = "set19_left_fx1", min = 0.00, max = 0.60, period = 5.0 },
+                { kind = "glow", file = "set19_left_fx2", min = 0.10, max = 0.95, period = 2.6 },
+            },
+        },
+        right = {
+            file = "set19_right", short = "Códice: Murloc", name = "Códice Medieval: Murloc Caballero en Caracol",
+            fx = {
+                { kind = "glow", file = "set19_right_fx1", min = 0.00, max = 0.80, period = 2.6 },
+                { kind = "motes", x = 58.5, y = 51, w = 7, rise = 6, n = 4, size = 1.3, period = 2.4, color = { 0.75, 0.90, 1.00 } },
+            },
+        },
+    },
+    {
+        id = "marionetas", category = "artisticos", aliases = { "marioneta", "teatro" },
+        name = "Teatro de sombras", desc = "Marionetas javanesas: marioneta del sol + marioneta del eclipse",
+        left = {
+            file = "set20_left", short = "Marioneta: Sol", name = "Teatro de Sombras: Marioneta del Sol",
+            fx = {
+                { kind = "glow", file = "set20_left_fx1", min = 0.10, max = 0.85, period = 3.0 },
+                { kind = "motes", x = 29.5, y = 28, w = 15, rise = 17, n = 6, size = 2.2, period = 3.8, color = { 1.00, 0.82, 0.42 } },
+            },
+        },
+        right = {
+            file = "set20_right", short = "Marioneta: Eclipse", name = "Teatro de Sombras: Marioneta del Eclipse",
+            fx = {
+                { kind = "glow", file = "set20_right_fx2", min = 0.00, max = 0.70, period = 5.2 },
+                { kind = "glow", file = "set20_right_fx1", min = 0.10, max = 0.95, period = 1.9 },
+                { kind = "motes", x = 46.5, y = 21, w = 8, rise = 14, n = 5, size = 1.8, period = 3.0, color = { 0.72, 0.42, 1.00 } },
             },
         },
     },

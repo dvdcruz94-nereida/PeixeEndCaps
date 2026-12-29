@@ -12,7 +12,7 @@ end
 local TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "1.4.0"
+ns.VERSION = "1.5.0"
 ns.TEX_PATH = TEX_PATH
 
 -- Los disenos se definen en Sets.lua. Aqui solo se preparan las listas que usan el panel y los comandos:
