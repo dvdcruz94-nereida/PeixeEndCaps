@@ -1,9 +1,10 @@
 # PeixeEndCaps
 
-Addon para **World of Warcraft: Forever** (`1.60.1`) que reemplaza los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **11 sets (22 adornos esculpidos en bronce y plata)** combinables libremente en cualquier lado.
+Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **17 sets (34 adornos)** en **5 estilos distintos**, combinables libremente en cualquier lado.
 
-## Diseños incluidos (11 sets / 22 ilustraciones)
+## Diseños incluidos (17 sets / 34 ilustraciones)
 
+### Clásicos — bronce y plata, como los grifos originales
 1. **Murlocs — Guardianes de Escudo**: Espada ancha y escudo redondo (Izq.) / Maza con púas y escudo torre (Der.).
 2. **Murlocs — Berserkers de Furia**: Mandoble a dos manos con runas (Izq.) / Doble hacha de guerra (Der.).
 3. **Murlocs — Señores de la Guerra**: Martillo de guerra y corona (Izq.) / Tridente y cuerno de batalla (Der.).
@@ -16,7 +17,25 @@ Addon para **World of Warcraft: Forever** (`1.60.1`) que reemplaza los adornos l
 10. **Ogros Guerreros**: Señor de guerra ogro con gran maza de pinchos (Izq.) / Ogro gladiador de dos cabezas con hacha y escudo (Der.).
 11. **Lobos de Guerra**: Bustos acorazados de lobos de guerra en bronce y plata.
 
-Permite **combinar cualquiera de las 22 ilustraciones en el lado izquierdo o derecho** (incluso repetir la misma en ambos lados con espejado automático), restaurar los adornos originales de Blizzard u ocultarlos por completo.
+### Fantasía — ilustración a todo color
+12. **Luz y Sombra**: Sacerdote troll sanador con el sol en la mano (Izq.) / El mismo sacerdote en Forma de las Sombras (Der.).
+13. **Los dos loas**: Serpiente emplumada del amanecer (Izq.) / Cuervo murciélago de la noche (Der.).
+
+### Píxel art — como en las consolas de 16 bits
+14. **Antes y después**: Sanador con el maná a tope al empezar el combate (Izq.) / El mismo sanador al terminarlo (Der.).
+
+### Realistas — objetos y muñecos que parecen de verdad
+15. **OOM**: Letrero de neón de un troll agotado (Izq.) / Letrero de neón de un frasco vacío (Der.).
+16. **El gran robo del maná**: Troll de plastilina apurando la última gota (Izq.) / Murloc de plastilina que se escapa con el maná (Der.).
+
+### Artísticos — vidrieras y otras técnicas
+17. **El santo troll**: Vidriera del santo de la Luz (Izq.) / Vidriera del santo de las Sombras (Der.).
+
+Permite **combinar cualquiera de las 34 ilustraciones en el lado izquierdo o derecho**, aunque sean de estilos distintos (incluso repetir la misma en ambos lados con espejado automático), restaurar los adornos originales de Blizzard u ocultarlos por completo.
+
+## Movimiento suave
+
+Los sets del 12 al 17 están vivos: laten luces, suben chispas y burbujas, cae una gota, parpadea el neón, flotan los cristales de maná… Se apaga con la casilla **Movimiento suave** del panel o con `/peixe movimiento`. Los clásicos son imágenes fijas.
 
 ## Instalación en WoW Forever
 
@@ -24,16 +43,17 @@ Permite **combinar cualquiera de las 22 ilustraciones en el lado izquierdo o der
    ```text
    World of Warcraft\_forever_\Interface\AddOns\PeixeEndCaps
    ```
-2. Reinicia el juego o escribe `/reload`.
+2. **Reinicia el juego por completo.** Con `/reload` no basta cuando una versión trae imágenes nuevas.
 
 ## Uso y comandos
 
 - `/peixe` (o `/pec` o `/peixeendcaps`) — Abre el panel de configuración visual (también en **Esc → Opciones → AddOns → PeixeEndCaps**).
-- `/peixe 1..11` (o `escudo`, `furia`, `guerra`, `tauren`, `orco`, `troll`, `nomuerto`, `horda`, `dragon`, `ogro`, `lobos`) — Aplica un set predefinido.
-- `/peixe izq <1-22>` — Elige cualquiera de los 22 adornos para la izquierda.
-- `/peixe der <1-22>` — Elige cualquiera de los 22 adornos para la derecha.
-- `/peixe ambos <1-22>` — Coloca el mismo adorno en ambos lados (espejado automáticamente).
+- `/peixe 1..17` (o `escudo`, `furia`, `guerra`, `tauren`, `orco`, `troll`, `nomuerto`, `horda`, `dragon`, `ogro`, `lobos`, `luz`, `loas`, `pixel`, `neon`, `plastilina`, `vidriera`) — Aplica un set predefinido.
+- `/peixe izq <1-34>` — Elige cualquiera de los 34 adornos para la izquierda.
+- `/peixe der <1-34>` — Elige cualquiera de los 34 adornos para la derecha.
+- `/peixe ambos <1-34>` — Coloca el mismo adorno en ambos lados (espejado automáticamente).
 - `/peixe default` — Restaura los adornos originales de Blizzard.
 - `/peixe ocultar` — Oculta los adornos laterales.
+- `/peixe movimiento` — Enciende o apaga el movimiento suave.
 - `/peixe reset` — Restablece la escala, posición y opacidad por defecto.
 - `/peixe debug` — Muestra qué marco de barra detectó el addon.

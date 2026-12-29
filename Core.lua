@@ -1,279 +1,72 @@
 local ADDON_NAME, ns = ...
 
+-- El juego solo descubre archivos nuevos al arrancar. Si el addon se actualiza con el juego abierto,
+-- tras un /reload faltan Sets.lua y Effects.lua: se avisa en vez de dar errores.
+if not ns.SETS or not ns.Effects then
+    C_Timer.After(3, function()
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFD4A857[PeixeEndCaps]|r Actualizado. Cierra el juego y vuelve a abrirlo para terminar.")
+    end)
+    return
+end
+
 local TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "1.3.0"
+ns.VERSION = "1.4.0"
+ns.TEX_PATH = TEX_PATH
 
--- Todas las ilustraciones individuales disponibles para cualquier lateral (izquierdo o derecho)
-ns.ARTWORKS = {
-    {
-        id = "set1_left",
-        shortName = "Murloc: Espada y Escudo",
-        name = "Murloc Guardian: Espada y Escudo Redondo",
-        texture = TEX_PATH .. "set1_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set1_right",
-        shortName = "Murloc: Maza y Escudo",
-        name = "Murloc Guardian: Maza y Escudo Torre",
-        texture = TEX_PATH .. "set1_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set2_left",
-        shortName = "Murloc: Mandoble 2M",
-        name = "Murloc Berserker: Mandoble a Dos Manos",
-        texture = TEX_PATH .. "set2_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set2_right",
-        shortName = "Murloc: Doble Hacha",
-        name = "Murloc Berserker: Doble Hacha de Furia",
-        texture = TEX_PATH .. "set2_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set3_left",
-        shortName = "Murloc: Martillo",
-        name = "Murloc Senor de Guerra: Martillo y Corona",
-        texture = TEX_PATH .. "set3_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set3_right",
-        shortName = "Murloc: Tridente",
-        name = "Murloc Senor de Guerra: Tridente y Cuerno",
-        texture = TEX_PATH .. "set3_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set4_left",
-        shortName = "Tauren: Martillo 2M",
-        name = "Guerrero Tauren: Gran Martillo a Dos Manos",
-        texture = TEX_PATH .. "set4_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set4_right",
-        shortName = "Tauren: Hacha y Escudo",
-        name = "Guerrero Tauren: Hacha y Escudo Tribal",
-        texture = TEX_PATH .. "set4_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set5_left",
-        shortName = "Orco: Gran Hacha",
-        name = "Guerrero Orco: Gran Hacha de Batalla",
-        texture = TEX_PATH .. "set5_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set5_right",
-        shortName = "Orco: Furia Doble Arma",
-        name = "Guerrero Orco: Espada y Hacha de Furia",
-        texture = TEX_PATH .. "set5_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set6_left",
-        shortName = "Troll: Lanza y Escudo",
-        name = "Guerrero Troll: Lanza y Escudo Vudu",
-        texture = TEX_PATH .. "set6_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set6_right",
-        shortName = "Troll: Doble Hacha",
-        name = "Guerrero Troll: Berserker Doble Hacha",
-        texture = TEX_PATH .. "set6_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set7_left",
-        shortName = "No-Muerto: Mandoble",
-        name = "Guerrero No-Muerto: Mandoble a Dos Manos",
-        texture = TEX_PATH .. "set7_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set7_right",
-        shortName = "No-Muerto: Escudo Ataud",
-        name = "Guerrero No-Muerto: Escudo Ataud y Hacha",
-        texture = TEX_PATH .. "set7_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set8_left",
-        shortName = "Horda: Hachas Cruzadas",
-        name = "Emblema Horda Guerrero: Hachas y Cadenas",
-        texture = TEX_PATH .. "set8_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set8_right",
-        shortName = "Horda: Escudo y Espadas",
-        name = "Emblema Horda Guerrero: Escudo, Yelmo y Espadas",
-        texture = TEX_PATH .. "set8_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set9_left",
-        shortName = "Dragon Murloc: Espada",
-        name = "Dragon Clasico con Murloc Jinete (Espada)",
-        texture = TEX_PATH .. "set9_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set9_right",
-        shortName = "Dragon Murloc: Hacha",
-        name = "Dragon Clasico con Murloc Jinete (Hacha y Escudo)",
-        texture = TEX_PATH .. "set9_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set10_left",
-        shortName = "Ogro: Gran Maza 2M",
-        name = "Ogro Guerrero: Senor de Guerra con Maza de Pinchos",
-        texture = TEX_PATH .. "set10_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set10_right",
-        shortName = "Ogro Dos Cabezas",
-        name = "Ogro Guerrero: Gladiador de Dos Cabezas",
-        texture = TEX_PATH .. "set10_right.tga",
-        naturalSide = "right",
-    },
-    {
-        id = "set11_left",
-        shortName = "Lobo: Collar Pinchos",
-        name = "Lobo de Guerra: Busto Acorazado Encadenado",
-        texture = TEX_PATH .. "set11_left.tga",
-        naturalSide = "left",
-    },
-    {
-        id = "set11_right",
-        shortName = "Lobo: Aullido de Guerra",
-        name = "Lobo de Guerra: Busto Rugiente con Barda",
-        texture = TEX_PATH .. "set11_right.tga",
-        naturalSide = "right",
-    },
-}
+-- Los disenos se definen en Sets.lua. Aqui solo se preparan las listas que usan el panel y los comandos:
+--   ns.ARTWORKS  todas las ilustraciones, en orden (izquierda y derecha de cada set)
+--   ns.PRESETS   los sets de seleccion rapida, en orden
+ns.ARTWORKS, ns.ARTWORK_BY_ID = {}, {}
+ns.PRESETS, ns.PRESET_BY_ID = {}, {}
+ns.CATEGORY_BY_ID = {}
 
-ns.ARTWORK_BY_ID = {}
-for _, art in ipairs(ns.ARTWORKS) do
-    ns.ARTWORK_BY_ID[art.id] = art
+local SLASH_ALIASES = {}
+
+for _, category in ipairs(ns.CATEGORIES) do
+    category.presets = {}
+    ns.CATEGORY_BY_ID[category.id] = category
 end
 
--- Sets predefinidos de seleccion rapida
-ns.PRESETS = {
-    {
-        id = "escudo",
-        name = "Murlocs Escudo",
-        desc = "Espada/escudo + Maza/escudo",
-        leftId = "set1_left",
-        rightId = "set1_right",
-        left = TEX_PATH .. "set1_left.tga",
-        right = TEX_PATH .. "set1_right.tga",
-    },
-    {
-        id = "furia",
-        name = "Murlocs Furia",
-        desc = "Mandoble 2M + Doble hacha",
-        leftId = "set2_left",
-        rightId = "set2_right",
-        left = TEX_PATH .. "set2_left.tga",
-        right = TEX_PATH .. "set2_right.tga",
-    },
-    {
-        id = "guerra",
-        name = "Murlocs Guerra",
-        desc = "Martillo + Tridente/cuerno",
-        leftId = "set3_left",
-        rightId = "set3_right",
-        left = TEX_PATH .. "set3_left.tga",
-        right = TEX_PATH .. "set3_right.tga",
-    },
-    {
-        id = "tauren",
-        name = "Guerreros Tauren",
-        desc = "Martillo 2M + Hacha y escudo",
-        leftId = "set4_left",
-        rightId = "set4_right",
-        left = TEX_PATH .. "set4_left.tga",
-        right = TEX_PATH .. "set4_right.tga",
-    },
-    {
-        id = "orco",
-        name = "Guerreros Orco",
-        desc = "Gran hacha + Doble arma furia",
-        leftId = "set5_left",
-        rightId = "set5_right",
-        left = TEX_PATH .. "set5_left.tga",
-        right = TEX_PATH .. "set5_right.tga",
-    },
-    {
-        id = "troll",
-        name = "Guerreros Troll",
-        desc = "Lanza/escudo vudu + Doble hacha",
-        leftId = "set6_left",
-        rightId = "set6_right",
-        left = TEX_PATH .. "set6_left.tga",
-        right = TEX_PATH .. "set6_right.tga",
-    },
-    {
-        id = "nomuerto",
-        name = "No-Muertos",
-        desc = "Mandoble 2M + Escudo ataud y hacha",
-        leftId = "set7_left",
-        rightId = "set7_right",
-        left = TEX_PATH .. "set7_left.tga",
-        right = TEX_PATH .. "set7_right.tga",
-    },
-    {
-        id = "horda",
-        name = "Horda Guerrero",
-        desc = "Emblema Horda con hachas, escudo y yelmo",
-        leftId = "set8_left",
-        rightId = "set8_right",
-        left = TEX_PATH .. "set8_left.tga",
-        right = TEX_PATH .. "set8_right.tga",
-    },
-    {
-        id = "murloc_dragon",
-        name = "Dragones Murloc",
-        desc = "Dragones clasicos montados por Murlocs Guerreros",
-        leftId = "set9_left",
-        rightId = "set9_right",
-        left = TEX_PATH .. "set9_left.tga",
-        right = TEX_PATH .. "set9_right.tga",
-    },
-    {
-        id = "ogro",
-        name = "Ogros Guerreros",
-        desc = "Ogro con gran maza + Ogro gladiador de dos cabezas",
-        leftId = "set10_left",
-        rightId = "set10_right",
-        left = TEX_PATH .. "set10_left.tga",
-        right = TEX_PATH .. "set10_right.tga",
-    },
-    {
-        id = "lobos",
-        name = "Lobos de Guerra",
-        desc = "Bustos acorazados de lobos de guerra en bronce y plata",
-        leftId = "set11_left",
-        rightId = "set11_right",
-        left = TEX_PATH .. "set11_left.tga",
-        right = TEX_PATH .. "set11_right.tga",
-    },
-}
+local function AddArtwork(def, side, preset)
+    local art = {
+        id = def.file,
+        index = #ns.ARTWORKS + 1,
+        shortName = def.short,
+        name = def.name,
+        texture = TEX_PATH .. def.file .. ".tga",
+        base = def.base and (TEX_PATH .. def.base .. ".tga") or nil,
+        naturalSide = side,
+        mirror = def.mirror ~= false,
+        fx = def.fx,
+        preset = preset,
+    }
+    ns.ARTWORKS[art.index] = art
+    ns.ARTWORK_BY_ID[art.id] = art
+    return art
+end
 
-ns.PRESET_BY_ID = {}
-for _, preset in ipairs(ns.PRESETS) do
+for index, set in ipairs(ns.SETS) do
+    local preset = {
+        id = set.id,
+        index = index,
+        name = set.name,
+        desc = set.desc,
+        category = ns.CATEGORY_BY_ID[set.category] or ns.CATEGORIES[1],
+    }
+    preset.leftArt = AddArtwork(set.left, "left", preset)
+    preset.rightArt = AddArtwork(set.right, "right", preset)
+    preset.leftId, preset.rightId = preset.leftArt.id, preset.rightArt.id
+
+    ns.PRESETS[index] = preset
     ns.PRESET_BY_ID[preset.id] = preset
+    table.insert(preset.category.presets, preset)
+
+    SLASH_ALIASES[set.id] = set.id
+    for _, alias in ipairs(set.aliases or {}) do
+        SLASH_ALIASES[alias] = set.id
+    end
 end
 
 ns.DEFAULTS = {
@@ -287,6 +80,7 @@ ns.DEFAULTS = {
     flipLeft = false,
     flipRight = false,
     forceShow = false,        -- Ancla a ActionButton1/12 si el arte de barra esta oculto
+    animate = true,           -- Movimiento suave en los disenos que lo tienen
 }
 
 local LEGACY_SET_TO_LEFT = { escudo = "set1_left", furia = "set2_left", guerra = "set3_left", tauren = "set4_left", orco = "set5_left" }
@@ -356,7 +150,7 @@ function ns:ResetProfile()
 end
 
 function ns:ShouldFlipArtwork(art, slotSide, userFlip)
-    local autoMirror = (art and art.naturalSide ~= slotSide) and true or false
+    local autoMirror = (art and art.mirror and art.naturalSide ~= slotSide) and true or false
     if userFlip then
         return not autoMirror
     end
@@ -526,20 +320,8 @@ function ns:Apply()
     local leftArt = ns.ARTWORK_BY_ID[db.leftArt] or ns.ARTWORKS[1]
     local rightArt = ns.ARTWORK_BY_ID[db.rightArt] or ns.ARTWORKS[2]
 
-    customLeftTex:SetTexture(leftArt.texture)
-    customRightTex:SetTexture(rightArt.texture)
-
-    if self:ShouldFlipArtwork(leftArt, "left", db.flipLeft) then
-        customLeftTex:SetTexCoord(1, 0, 0, 1)
-    else
-        customLeftTex:SetTexCoord(0, 1, 0, 1)
-    end
-
-    if self:ShouldFlipArtwork(rightArt, "right", db.flipRight) then
-        customRightTex:SetTexCoord(1, 0, 0, 1)
-    else
-        customRightTex:SetTexCoord(0, 1, 0, 1)
-    end
+    ns.Effects:Show(customLeftFrame, customLeftTex, leftArt, self:ShouldFlipArtwork(leftArt, "left", db.flipLeft), size, db.animate)
+    ns.Effects:Show(customRightFrame, customRightTex, rightArt, self:ShouldFlipArtwork(rightArt, "right", db.flipRight), size, db.animate)
 
     local alpha = db.alpha or 1.0
     customLeftFrame:SetAlpha(alpha)
@@ -632,30 +414,6 @@ SLASH_PEIXEENDCAPS1 = "/peixe"
 SLASH_PEIXEENDCAPS2 = "/pec"
 SLASH_PEIXEENDCAPS3 = "/peixeendcaps"
 
-local SLASH_ALIASES = {
-    escudo = "escudo",
-    furia = "furia",
-    berserker = "furia",
-    guerra = "guerra",
-    warlord = "guerra",
-    tauren = "tauren",
-    orco = "orco",
-    orc = "orco",
-    troll = "troll",
-    nomuerto = "nomuerto",
-    undead = "nomuerto",
-    forsaken = "nomuerto",
-    horda = "horda",
-    horde = "horda",
-    dragon = "murloc_dragon",
-    murloc_dragon = "murloc_dragon",
-    ogro = "ogro",
-    ogre = "ogro",
-    lobos = "lobos",
-    lobo = "lobos",
-    wolf = "lobos",
-}
-
 SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
     local msg = strtrim(string.lower(rawMsg or ""))
     local cmd, arg = msg:match("^(%S+)%s*(.*)$")
@@ -670,11 +428,11 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
     elseif numCmd and ns.PRESETS[numCmd] then
         local preset = ns.PRESETS[numCmd]
         ns:SelectPreset(preset.id)
-        ns:Print("Diseno aplicado: " .. preset.name .. ".")
+        ns:Print("Diseño aplicado: " .. preset.name .. ".")
     elseif SLASH_ALIASES[cmd] and ns.PRESET_BY_ID[SLASH_ALIASES[cmd]] then
         local preset = ns.PRESET_BY_ID[SLASH_ALIASES[cmd]]
         ns:SelectPreset(preset.id)
-        ns:Print("Diseno aplicado: " .. preset.name .. ".")
+        ns:Print("Diseño aplicado: " .. preset.name .. ".")
     elseif cmd == "izq" or cmd == "left" or cmd == "der" or cmd == "right" or cmd == "ambos" or cmd == "both" then
         local idx = tonumber(arg)
         local art = idx and ns.ARTWORKS[idx] or ns.ARTWORK_BY_ID[arg]
@@ -685,7 +443,7 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
             local sideTxt = side == "left" and "Izquierda" or (side == "right" and "Derecha" or "Ambos lados")
             ns:Print(sideTxt .. " -> " .. art.name)
         else
-            ns:Print("Indica un numero del 1 al " .. #ns.ARTWORKS .. " (ej: /peixe izq 17, /peixe der 14, /peixe ambos 15).")
+            ns:Print("Indica un número del 1 al " .. #ns.ARTWORKS .. " (ej: /peixe izq 17, /peixe der 14, /peixe ambos 15).")
         end
     elseif cmd == "default" or cmd == "blizzard" or cmd == "off" then
         ns:SelectPreset("default")
@@ -696,7 +454,13 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
     elseif cmd == "reset" then
         ns:ResetProfile()
         if ns.RefreshOptionsUI then ns:RefreshOptionsUI() end
-        ns:Print("Configuracion restablecida a los valores por defecto.")
+        ns:Print("Configuración restablecida a los valores por defecto.")
+    elseif cmd == "movimiento" or cmd == "animar" or cmd == "anim" then
+        local db = ns:GetDB()
+        db.animate = not db.animate
+        ns:Apply()
+        if ns.RefreshOptionsUI then ns:RefreshOptionsUI() end
+        ns:Print(db.animate and "Movimiento suave activado." or "Movimiento suave desactivado.")
     elseif cmd == "debug" then
         local container, blizzLeft, blizzRight, mainBar, source = ns:DetectBlizzEndCaps()
         ns:Print("Detector: " .. tostring(source)
@@ -705,9 +469,9 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
             .. " | Shown=" .. tostring(container and container:IsShown() or false))
     else
         ns:Print("Comandos disponibles:")
-        ns:Print("  /peixe  - Abre el panel de configuracion")
-        ns:Print("  /peixe 1.." .. #ns.PRESETS .. " (o troll, nomuerto, horda, dragon, tauren, orco...)")
+        ns:Print("  /peixe  - Abre el panel de configuración")
+        ns:Print("  /peixe 1.." .. #ns.PRESETS .. " (o por nombre: troll, horda, luz, loas, pixel, neon, plastilina, vidriera...)")
         ns:Print("  /peixe izq <1-" .. #ns.ARTWORKS .. "> | der <1-" .. #ns.ARTWORKS .. "> | ambos <1-" .. #ns.ARTWORKS .. ">")
-        ns:Print("  /peixe default | ocultar | reset")
+        ns:Print("  /peixe default | ocultar | reset | movimiento")
     end
 end

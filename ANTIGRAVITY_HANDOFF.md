@@ -8,59 +8,80 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v1.3.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que reemplaza los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **11 sets (22 estatuas individuales)** esculpidas en **plata/peltre y bronce envejecido** siguiendo la estética clásica de la UI de WoW.
+**PeixeEndCaps** (v1.4.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **17 sets (34 ilustraciones)** repartidos en **5 categorías de estilo**.
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
+- **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
 
-### Sets actuales (11 sets / 22 texturas `.tga` de 512×512 RGBA sin bordes verticales)
-1. **Murlocs — Guardianes de Escudo** (`set1_left.tga`, `set1_right.tga`)
-2. **Murlocs — Berserkers de Furia** (`set2_left.tga`, `set2_right.tga`)
-3. **Murlocs — Señores de la Guerra** (`set3_left.tga`, `set3_right.tga`)
-4. **Guerreros Tauren** (`set4_left.tga`, `set4_right.tga`)
-5. **Guerreros Orco** (`set5_left.tga`, `set5_right.tga`)
-6. **Guerreros Troll** (`set6_left.tga`, `set6_right.tga`)
-7. **Guerreros No-Muerto** (`set7_left.tga`, `set7_right.tga`)
-8. **Horda Guerrero (Emblemas)** (`set8_left.tga`, `set8_right.tga`)
-9. **Dragones Clásicos con Murloc Jinete** (`set9_left.tga`, `set9_right.tga`)
-10. **Ogros Guerreros** (`set10_left.tga`, `set10_right.tga`)
-11. **Lobos de Guerra (Bustos acorazados)** (`set11_left.tga`, `set11_right.tga`)
+### Archivos
+
+| Archivo | Qué contiene |
+|---|---|
+| `Sets.lua` | **El registro de diseños.** Categorías y sets. Para añadir un diseño solo se toca este archivo. |
+| `Effects.lua` | Motor de movimiento suave (luces, chispas, gotas, piezas que flotan, neón). |
+| `Core.lua` | Detección de la barra, colocación, configuración guardada y comandos `/peixe`. |
+| `Options.lua` | Panel con una pestaña por categoría, más la entrada en Esc → Opciones → AddOns. |
+| `Textures/` | `setN_left.tga` y `setN_right.tga` (512×512) más las capas de efectos (`_fx1`, `_off`, `_p1`…). |
+
+### Categorías y sets
+
+| Categoría (`id`) | Sets |
+|---|---|
+| Clásicos (`clasicos`) | 1–11: Murlocs Escudo, Murlocs Furia, Murlocs Guerra, Tauren, Orco, Troll, No-Muertos, Horda, Dragones Murloc, Ogros, Lobos |
+| Fantasía (`fantasia`) | 12 Luz y Sombra · 13 Los dos loas |
+| Píxel art (`pixel`) | 14 Antes y después |
+| Realistas (`realistas`) | 15 OOM (neón) · 16 El gran robo del maná (plastilina) |
+| Artísticos (`artisticos`) | 17 El santo troll (vidriera) |
 
 ### Funcionalidades del addon
-- **Combinación libre 22×22:** cualquiera de los 22 diseños se puede poner en la izquierda o en la derecha (incluso repetir el mismo en ambos lados).
-- **Espejado automático (`ns:ShouldFlipArtwork`):** al poner un diseño nativo izquierdo en la derecha (o viceversa), se espeja automáticamente para mirar hacia afuera y pegarse al borde de la barra sin huecos.
-- **Panel visual (`/peixe`, `/pec`, `/peixeendcaps`)** y **Esc → Opciones → AddOns → PeixeEndCaps**:
-  - Cuadrícula **4×3** de sets rápidos (hasta 12 sets sin cambiar tamaño de ventana `620×676`).
-  - Dos cuadrículas **8×3** de miniaturas clicables (hasta 24 diseños por lado).
-  - Sliders de **Escala**, **Opacidad**, **Separación X**, **Altura Y**, checkboxes de volteo manual, soporte cuando el arte está oculto en Modo Edición (`forceShow`) y perfil por cuenta o por personaje.
+- **Combinación libre 34×34:** cualquier diseño en la izquierda o en la derecha, aunque sean de categorías distintas.
+- **Espejado automático (`ns:ShouldFlipArtwork`):** al poner un diseño nativo izquierdo en la derecha (o viceversa), se espeja para mirar hacia afuera y pegarse a la barra. Los diseños con texto llevan `mirror = false` (si no, «OOM» se lee «MOO»).
+- **Movimiento suave**, con casilla en el panel y `/peixe movimiento`.
+- **Panel (`/peixe`)**: una pestaña por categoría. Las tarjetas y miniaturas cambian de tamaño según cuántos sets haya, y con más de 12 en una categoría salen flechas de página. No hay que recolocar nada al añadir sets.
 
 ---
 
 ## 2. Detalles técnicos clave (¡no romper!)
 
 1. **Detección multi-versión (`Core.lua` -> `ns:DetectBlizzEndCaps`):** soporta `MainActionBar.EndCaps`, `MainMenuBar.EndCaps`, `MainMenuBarArtFrame` y `MainMenuBarLeftEndCap`/`RightEndCap`, con respaldo a `ActionButton1`/`ActionButton12`.
-2. **Cero taint en combate:** nunca llamar a `:Hide()` en frames/regiones protegidas de Blizzard; usar `:SetAlpha(0)` + `hooksecurefunc` con la bandera `isAdjustingBlizz`.
+2. **Cero taint en combate:** nunca llamar a `:Hide()` en frames/regiones protegidas de Blizzard; usar `:SetAlpha(0)` + `hooksecurefunc` con la bandera `isAdjustingBlizz`. El movimiento solo toca texturas propias.
 3. **Sin `OptionsSliderTemplate`:** eliminada en clientes modernos (11.x / 12.x / Forever). `CreateStyledSlider` en `Options.lua` construye sliders planos propios.
-4. **`.gitattributes` y `.pkgmeta`:** los `.tga` están marcados como `binary` en `.gitattributes` para que `core.autocrlf` nunca los corrompa; `.pkgmeta` excluye `ANTIGRAVITY_HANDOFF.md` y archivos de Git al empaquetar para CurseForge.
+4. **`.gitattributes` y `.pkgmeta`:** los `.tga` están marcados como `binary` para que `core.autocrlf` nunca los corrompa; `.pkgmeta` excluye `ANTIGRAVITY_HANDOFF.md` y archivos de Git al empaquetar para CurseForge.
+5. **El orden de `ns.SETS` es el número del jugador** (`/peixe 12`, `/peixe izq 23`). Los sets nuevos van **siempre al final de la lista**, sea cual sea su categoría. El `id` y el `file` de un set publicado no se cambian nunca: se guardan en la configuración de cada jugador.
+6. **Orden de carga en el `.toc`:** `Sets.lua`, `Effects.lua`, `Core.lua`, `Options.lua`.
 
 ---
 
-## 3. Cómo añadir nuevos sets en el futuro
+## 3. Cómo añadir un set nuevo
 
-### A) Reglas de estilo visual (para prompts de generación)
-- Paleta estrictamente **pewter-silver + antiqued bronze** (sin colores vivos ni piel verde/azul).
-- Solo **pedestal horizontal inferior** esculpido estilo Warcraft (**SIN** bordes/marcos laterales verticales).
-- Fondo **verde chroma `#00FF00` completamente plano**, sin degradados ni sombras.
+### A) Reglas de estilo (para los prompts de generación)
+- **Todas las categorías:** dos figuras a juego, la izquierda mirando a la izquierda y la derecha a la derecha; base inferior plana y horizontal, que llegue hasta el lado de la barra; **sin** marcos ni columnas laterales; silueta grande y clara, porque en el juego se ve a unos 150–300 píxeles.
+- **Clásicos:** paleta estrictamente **pewter-silver + antiqued bronze** (sin colores vivos ni piel verde/azul).
+- **Resto de categorías:** color libre, con un estilo artístico claro y reconocible.
+- **Fondo de chroma completamente plano**, sin degradados, sombras ni resplandores: verde `#00FF00` por defecto, o magenta `#FF00FF` si el dibujo lleva verdes.
 
-### B) Especificación de conversión a `.tga` (512×512, 32-bit BGRA sin comprimir)
+### B) Conversión a `.tga` (512×512, 32-bit BGRA sin comprimir)
 - Tamaño exacto `1,048,594` bytes (cabecera TGA tipo 2 + descriptor `0x28` top-left + 512×512×4 BGRA).
-- Chroma-key `#00FF00` con despill (`g <= max(r,b) + 0.012`), píxeles transparentes con RGB `(22, 20, 18)` para mipmaps limpios.
-- Margen `10 px`: `*_left.tga` alineado a `BOTTOMRIGHT`, `*_right.tga` alineado a `BOTTOMLEFT`.
+- Margen `10 px`: `*_left.tga` alineado a `BOTTOMRIGHT`, `*_right.tga` alineado a `BOTTOMLEFT`, los dos con la misma escala.
+- En los clásicos vale el despill fuerte (`g <= max(r,b) + 0.012`). En los diseños a color **no**: borraría los verdes del dibujo. Ahí hay que limpiar solo la franja del borde.
+- Píxeles transparentes con el color del borde vecino (o `(22, 20, 18)` en los clásicos) para que no salgan halos.
+- Las capas de efectos pueden ser más pequeñas (256×256), siempre potencia de 2.
 
-### C) Registro en Lua
-- Añadir `setN_left` y `setN_right` a `ns.ARTWORKS` en `Core.lua`.
-- Añadir el set a `ns.PRESETS` y su alias a `SLASH_ALIASES` en `Core.lua`.
-- *(Nota: la cuadrícula de `Options.lua` soporta automáticamente hasta **12 sets / 24 diseños** sin cambiar ningún tamaño; a partir del set 13 habría que añadir paginación o un `ScrollFrame`).*
-- Subir `Version` en `PeixeEndCaps.toc` y `Core.lua`, actualizar `README.md`, hacer commit y `git push`.
+### C) Registro
+1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga`.
+2. Añade una entrada **al final** de `ns.SETS` en `Sets.lua`:
+   ```lua
+   {
+       id = "miset", category = "fantasia", aliases = { "otronombre" },
+       name = "Mi set", desc = "Qué se ve a la izquierda + qué se ve a la derecha",
+       left  = { file = "set18_left",  short = "Nombre corto", name = "Nombre largo" },
+       right = { file = "set18_right", short = "Nombre corto", name = "Nombre largo" },
+   },
+   ```
+   Las pestañas, tarjetas, miniaturas y comandos salen solos.
+3. **Categoría nueva:** una línea más en `ns.CATEGORIES`. Las pestañas se reparten el ancho.
+4. **Movimiento (opcional):** lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets 12–17 sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
+5. Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`.
 
 ---
 
@@ -71,8 +92,8 @@ El repositorio está conectado a CurseForge mediante `.github/workflows/release.
 - Los commits normales a `main` **no** publican nada en CurseForge (para poder probar tranquilos).
 - Para publicar una nueva versión a todos los jugadores:
   ```powershell
-  git tag v1.3.0
-  git push origin v1.3.0
+  git tag v1.4.0
+  git push origin v1.4.0
   ```
   *(O crear una Release desde GitHub con el tag `vX.Y.Z`.)*
 - GitHub Actions empaquetará el `.zip` limpio (excluyendo `ANTIGRAVITY_HANDOFF.md` y archivos de Git), lo adjuntará a la Release de GitHub y lo subirá automáticamente a CurseForge usando el secreto `CF_API_KEY`.
