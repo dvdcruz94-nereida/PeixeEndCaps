@@ -1,68 +1,65 @@
 # PeixeEndCaps
 
-Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **20 sets (40 adornos)** en **5 estilos distintos**, combinables libremente en cualquier lado.
+Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los grifos de los lados de la barra de acción por otras figuras. Escribe **`/peixe`** y elige.
 
-## Diseños incluidos (20 sets / 40 ilustraciones)
+*[English below](#english)*
 
-### Clásicos — bronce y plata, como los grifos originales
-1. **Murlocs — Guardianes de Escudo**: Espada ancha y escudo redondo (Izq.) / Maza con púas y escudo torre (Der.).
-2. **Murlocs — Berserkers de Furia**: Mandoble a dos manos con runas (Izq.) / Doble hacha de guerra (Der.).
-3. **Murlocs — Señores de la Guerra**: Martillo de guerra y corona (Izq.) / Tridente y cuerno de batalla (Der.).
-4. **Guerreros Tauren**: Gran martillo de guerra a dos manos (Izq.) / Hacha de batalla y escudo tribal (Der.).
-5. **Guerreros Orco**: Gran hacha de batalla (Izq.) / Espada y hacha de furia a dos armas (Der.).
-6. **Guerreros Troll**: Lanza y escudo vudú (Izq.) / Berserker con doble hacha (Der.).
-7. **Guerreros No-Muerto**: Mandoble a dos manos (Izq.) / Escudo ataúd con calavera y hacha (Der.).
-8. **Horda Guerrero**: Emblema de la Horda con hachas cruzadas y cadenas (Izq.) / Escudo de la Horda con yelmo y espadas (Der.).
-9. **Dragones Murloc**: Dragón clásico con Murloc jinete y espada (Izq.) / Dragón clásico con Murloc jinete con hacha y escudo (Der.).
-10. **Ogros Guerreros**: Señor de guerra ogro con gran maza de pinchos (Izq.) / Ogro gladiador de dos cabezas con hacha y escudo (Der.).
-11. **Lobos de Guerra**: Bustos acorazados de lobos de guerra en bronce y plata.
+## Qué puedes hacer
 
-### Fantasía — ilustración a todo color
-12. **Luz y Sombra**: Sacerdote troll sanador con el sol en la mano (Izq.) / El mismo sacerdote en Forma de las Sombras (Der.).
-13. **Los dos loas**: Serpiente emplumada del amanecer (Izq.) / Cuervo murciélago de la noche (Der.).
+- **Elegir viendo el resultado.** Al pasar el ratón por un diseño, se ve en grande y con movimiento antes de ponerlo.
+- **Combinar a tu gusto.** Pon un set completo o una figura distinta en cada lado.
+- **Colocarlas donde quieras.** Con los deslizadores o arrastrándolas con el ratón sobre la barra. Cada figura recuerda su tamaño y su posición.
+- **Volver a los grifos de Blizzard**, o no llevar nada, con un clic.
 
-### Píxel art — como en las consolas de 16 bits
-14. **Antes y después**: Sanador con el maná a tope al empezar el combate (Izq.) / El mismo sanador al terminarlo (Der.).
+## Diseños
 
-### Realistas — objetos y muñecos que parecen de verdad
-15. **OOM**: Letrero de neón de un troll agotado (Izq.) / Letrero de neón de un frasco vacío (Der.).
-16. **El gran robo del maná**: Troll de plastilina apurando la última gota (Izq.) / Murloc de plastilina que se escapa con el maná (Der.).
+**Clásicos** (11 sets): estatuas de bronce y plata, como los grifos originales. Murlocs (con escudo, de furia y señores de la guerra), tauren, orcos, trolls, no-muertos, emblemas de la Horda, dragones con jinete murloc, ogros y lobos de guerra.
 
-### Artísticos — vidriera, estampa japonesa, códice medieval y marionetas
-17. **El santo troll**: Vidriera del santo de la Luz (Izq.) / Vidriera del santo de las Sombras (Der.).
-18. **La gran ola de maná**: Estampa japonesa de un troll surfista (Izq.) / Carpa gigante con colmillos de troll (Der.).
-19. **Torneo de caracoles**: Santo troll de códice medieval montado en un caracol (Izq.) / Murloc caballero en el suyo (Der.).
-20. **Teatro de sombras**: Marioneta javanesa del sol (Izq.) / Marioneta javanesa del eclipse (Der.).
+**Personalizados**: diseños hechos para un personaje concreto, que puede usar cualquiera. Se elige primero el personaje.
 
-Permite **combinar cualquiera de las 40 ilustraciones en el lado izquierdo o derecho**, aunque sean de estilos distintos (incluso repetir la misma en ambos lados con espejado automático), restaurar los adornos originales de Blizzard u ocultarlos por completo.
+- **Nonteño Maná** (9 sets, todos con movimiento): Luz y Sombra, Los dos loas, Antes y después, OOM, El gran robo del maná, El santo troll, La gran ola de maná, Torneo de caracoles y Teatro de sombras.
 
-## Movimiento suave
+## Instalación
 
-Los sets del 12 al 20 están vivos: laten luces, suben chispas y burbujas, cae una gota, parpadea el neón, flotan los cristales de maná… Se apaga con la casilla **Movimiento suave** del panel o con `/peixe movimiento`. Los clásicos son imágenes fijas.
-
-## Instalación en WoW Forever
-
-1. Copia la carpeta **`PeixeEndCaps`** completa dentro de tu carpeta de addons de WoW Forever, normalmente:
+1. Copia la carpeta **`PeixeEndCaps`** completa en la carpeta de addons:
    ```text
    World of Warcraft\_forever_\Interface\AddOns\PeixeEndCaps
    ```
-2. **Reinicia el juego por completo.** Con `/reload` no basta cuando una versión trae imágenes nuevas.
+2. Abre el juego. Si ya lo tenías abierto, basta con escribir `/reload`.
 
-## Uso
+## Cómo se abre
 
-Escribe **`/peixe`** (o `/pec`) para abrir el panel: ahí se elige todo, viendo los dibujos. También está en **Esc → Opciones → AddOns → PeixeEndCaps**.
+Con **`/peixe`** (o `/pec`), con el **botón del minimapa** o desde **Esc → Opciones → AddOns**. El botón del minimapa se puede mover arrastrándolo, y ocultar desde el panel.
 
 ### Otros comandos
 
-- `/peixe default` — Restaura los adornos originales de Blizzard.
-- `/peixe ocultar` — Oculta los adornos laterales.
-- `/peixe movimiento` — Enciende o apaga el movimiento suave.
-- `/peixe reset` — Restablece todos los valores por defecto.
-- `/peixe debug` — Muestra qué marco de barra detectó el addon.
+| Comando | Qué hace |
+|---|---|
+| `/peixe mover` | Arrastrar las figuras con el ratón |
+| `/peixe default` | Vuelven las figuras de Blizzard |
+| `/peixe ocultar` | Sin figuras |
+| `/peixe movimiento` | Enciende o apaga el movimiento suave |
+| `/peixe minimapa` | Muestra u oculta el botón del minimapa |
+| `/peixe reset` | Todo vuelve a los valores de fábrica |
 
 ### Para macros
 
-Cada set y cada figura tiene un número, que se ve en el panel al pasar el ratón por encima:
+Cada diseño tiene un número, que sale en el panel al pasar el ratón por encima. Los personalizados llevan una `p` delante.
 
-- `/peixe 18` — Pone el set número 18.
-- `/peixe izq 23`, `/peixe der 14` o `/peixe ambos 15` — Pone una sola figura a la izquierda, a la derecha o en los dos lados.
+- `/peixe 7` o `/peixe p3` — Pone un set.
+- `/peixe izq 5`, `/peixe der p4` o `/peixe ambos 9` — Pone una figura a la izquierda, a la derecha o en los dos lados.
+
+---
+
+## English
+
+Addon for **World of Warcraft: Forever** that replaces the gryphons at the ends of the action bar with other figures. Type **`/peixe`** and choose.
+
+- **See it before you use it**: hover a design to see it large and animated.
+- **Mix freely**: a full set, or a different figure on each side.
+- **Put them where you want**: with the sliders or by dragging them on the bar. Each figure remembers its size and position.
+- **Classic** (11 bronze and silver sets) and **Custom** (designs made for a specific character, which anyone can use).
+
+Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Other commands: `/peixe move | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
+
+The addon is in Spanish on Spanish clients and in English on every other one.

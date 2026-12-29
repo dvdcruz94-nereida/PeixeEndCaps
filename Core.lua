@@ -1,155 +1,263 @@
 local ADDON_NAME, ns = ...
 
--- El juego solo descubre archivos nuevos al arrancar. Si el addon se actualiza con el juego abierto,
--- tras un /reload faltan Sets.lua y Effects.lua: se avisa en vez de dar errores.
-if not ns.SETS or not ns.Effects then
+-- Si falta algun archivo (instalacion a medias), se avisa en vez de dar errores.
+if not (ns.L and ns.SETS and ns.PERSONAL_SETS and ns.Effects) then
     C_Timer.After(3, function()
-        DEFAULT_CHAT_FRAME:AddMessage("|cFFD4A857[PeixeEndCaps]|r Actualizado. Cierra el juego y vuelve a abrirlo para terminar.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cFFD4A857[PeixeEndCaps]|r Faltan archivos: vuelve a instalar el addon. / Missing files: please reinstall the addon.")
     end)
     return
 end
 
-local TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
+local L, T = ns.L, ns.T
 
-ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "1.5.1"
-ns.TEX_PATH = TEX_PATH
+ns.VERSION = "2.0.0"
+ns.TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
--- Los disenos se definen en Sets.lua. Aqui solo se preparan las listas que usan el panel y los comandos:
---   ns.ARTWORKS  todas las ilustraciones, en orden (izquierda y derecha de cada set)
---   ns.PRESETS   los sets de seleccion rapida, en orden
-ns.ARTWORKS, ns.ARTWORK_BY_ID = {}, {}
-ns.PRESETS, ns.PRESET_BY_ID = {}, {}
-ns.CATEGORY_BY_ID = {}
+--------------------------------------------------------------------------------
+-- Registro: prepara lo que usan el panel y los comandos a partir de Sets.lua y Personal.lua
+--   ns.ART            figura por id
+--   ns.ART_BY_TAG     figura por numero de macro ("23", "p5")
+--   ns.PRESET_BY_TAG  set por numero de macro ("12", "p3")
+--   ns.TABS           pestanas del panel que tienen algo dentro
+--------------------------------------------------------------------------------
+ns.ART, ns.ART_BY_TAG, ns.PRESET_BY_TAG, ns.TABS = {}, {}, {}, {}
 
-for _, category in ipairs(ns.CATEGORIES) do
-    category.presets = {}
-    ns.CATEGORY_BY_ID[category.id] = category
-end
-
-local function AddArtwork(def, side, preset)
+local function AddArt(def, side, preset, tag)
     local art = {
         id = def.file,
-        index = #ns.ARTWORKS + 1,
-        shortName = def.short,
-        name = def.name,
-        texture = TEX_PATH .. def.file .. ".tga",
-        base = def.base and (TEX_PATH .. def.base .. ".tga") or nil,
+        tag = tag,
+        name = T(def.name),
+        texture = ns.TEX_PATH .. def.file .. ".tga",
+        base = def.base and (ns.TEX_PATH .. def.base .. ".tga") or nil,
         naturalSide = side,
         mirror = def.mirror ~= false,
         fx = def.fx,
         preset = preset,
     }
-    ns.ARTWORKS[art.index] = art
-    ns.ARTWORK_BY_ID[art.id] = art
+    ns.ART[art.id] = art
+    ns.ART_BY_TAG[tag] = art
     return art
 end
 
-for index, set in ipairs(ns.SETS) do
-    local preset = {
-        id = set.id,
-        index = index,
-        name = set.name,
-        desc = set.desc,
-        category = ns.CATEGORY_BY_ID[set.category] or ns.CATEGORIES[1],
-    }
-    preset.leftArt = AddArtwork(set.left, "left", preset)
-    preset.rightArt = AddArtwork(set.right, "right", preset)
-    preset.leftId, preset.rightId = preset.leftArt.id, preset.rightArt.id
-
-    ns.PRESETS[index] = preset
-    ns.PRESET_BY_ID[preset.id] = preset
-    table.insert(preset.category.presets, preset)
+local function AddSets(sets, prefix, groups, groupKey)
+    for index, set in ipairs(sets) do
+        local group = groups[set[groupKey]]
+        local preset = {
+            id = set.id,
+            tag = prefix .. index,
+            name = T(set.name),
+            desc = T(set.desc),
+            group = group,
+            style = set.style and T(ns.CATEGORY[set.style].name) or nil,
+        }
+        preset.left = AddArt(set.left, "left", preset, prefix .. (index * 2 - 1))
+        preset.right = AddArt(set.right, "right", preset, prefix .. (index * 2))
+        preset.animated = (preset.left.fx or preset.right.fx) and true or false
+        ns.PRESET_BY_TAG[preset.tag] = preset
+        table.insert(group.presets, preset)
+    end
 end
 
-ns.DEFAULTS = {
-    mode = "custom",          -- "custom", "default", "hidden"
-    leftArt = "set1_left",    -- cualquiera de los IDs de ns.ARTWORKS
-    rightArt = "set1_right",  -- cualquiera de los IDs de ns.ARTWORKS
-    scale = 1.05,
-    offsetX = 0,
-    offsetY = -4,
-    alpha = 1.0,
-    flipLeft = false,
-    flipRight = false,
-    forceShow = false,        -- Ancla a ActionButton1/12 si el arte de barra esta oculto
-    animate = true,           -- Movimiento suave en los disenos que lo tienen
+ns.CATEGORY = {}
+for _, category in ipairs(ns.CATEGORIES) do
+    ns.CATEGORY[category.id] = { id = category.id, name = T(category.name), desc = T(category.desc), presets = {} }
+end
+local characterById, characters = {}, {}
+for _, character in ipairs(ns.CHARACTERS) do
+    characterById[character.id] = { id = character.id, name = T(character.name), presets = {}, personal = true }
+end
+
+AddSets(ns.SETS, "", ns.CATEGORY, "category")
+AddSets(ns.PERSONAL_SETS, "p", characterById, "character")
+
+for _, category in ipairs(ns.CATEGORIES) do
+    local group = ns.CATEGORY[category.id]
+    if #group.presets > 0 then
+        table.insert(ns.TABS, { id = group.id, name = group.name, desc = group.desc, count = #group.presets, groups = { group } })
+    end
+end
+for _, character in ipairs(ns.CHARACTERS) do
+    local group = characterById[character.id]
+    if #group.presets > 0 then
+        table.insert(characters, group)
+    end
+end
+if #characters > 0 then
+    table.insert(ns.TABS, { id = "personal", name = L.TAB_PERSONAL, desc = L.TAB_PERSONAL_DESC, count = #ns.PERSONAL_SETS, groups = characters, personal = true })
+end
+
+--------------------------------------------------------------------------------
+-- Configuracion guardada
+--   general      tamano y posicion de las figuras que no se han tocado
+--   fits[lado]   ajuste propio de cada figura: { scale, x, y, flip }
+--------------------------------------------------------------------------------
+local FACTORY = { scale = 1.05, x = 0, y = -4 }
+ns.LIMITS = {
+    scale = { 0.40, 2.50 },
+    x = { -150, 250 },
+    y = { -150, 250 },
+    alpha = { 0.10, 1.00 },
 }
 
-local LEGACY_SET_TO_LEFT = { escudo = "set1_left", furia = "set2_left", guerra = "set3_left", tauren = "set4_left", orco = "set5_left" }
-local LEGACY_SET_TO_RIGHT = { escudo = "set1_right", furia = "set2_right", guerra = "set3_right", tauren = "set4_right", orco = "set5_right" }
-
-local BASE_SIZE = 128
-
-local hookedRegions = {}
-local hookedMethods = {}
-local isAdjustingBlizz = false
-
-local customLeftFrame, customRightFrame
-local customLeftTex, customRightTex
-
-local function CopyDefaults(dst, src)
-    if type(dst) ~= "table" then dst = {} end
-    if dst.leftArt == nil and dst.leftSet and LEGACY_SET_TO_LEFT[dst.leftSet] then
-        dst.leftArt = LEGACY_SET_TO_LEFT[dst.leftSet]
-    end
-    if dst.rightArt == nil and dst.rightSet and LEGACY_SET_TO_RIGHT[dst.rightSet] then
-        dst.rightArt = LEGACY_SET_TO_RIGHT[dst.rightSet]
-    end
-    for k, v in pairs(src) do
-        if type(v) == "table" then
-            dst[k] = CopyDefaults(dst[k], v)
-        elseif dst[k] == nil then
-            dst[k] = v
-        end
-    end
-    return dst
+local function OtherSide(side)
+    return side == "left" and "right" or "left"
 end
 
-function ns:IsPerChar()
-    return PeixeEndCapsCharDB and PeixeEndCapsCharDB.usePerChar == true
+local function Limit(key, value)
+    local range = ns.LIMITS[key]
+    value = math.max(range[1], math.min(range[2], value))
+    if key == "scale" or key == "alpha" then
+        return math.floor(value * 100 + 0.5) / 100
+    end
+    return math.floor(value + 0.5)
 end
 
-function ns:SetPerChar(enabled)
-    PeixeEndCapsCharDB = PeixeEndCapsCharDB or {}
-    if enabled then
-        PeixeEndCapsCharDB.usePerChar = true
+local function CopyTable(source)
+    local copy = {}
+    for k, v in pairs(source) do
+        copy[k] = type(v) == "table" and CopyTable(v) or v
+    end
+    return copy
+end
+
+-- Completa un perfil y convierte los de la version 1.x, que tenia un solo ajuste para todo
+local function PrepareProfile(p)
+    if type(p) ~= "table" then p = {} end
+    if type(p.general) ~= "table" then
+        p.general = {
+            scale = Limit("scale", tonumber(p.scale) or FACTORY.scale),
+            x = Limit("x", tonumber(p.offsetX) or FACTORY.x),
+            y = Limit("y", tonumber(p.offsetY) or FACTORY.y),
+        }
+    end
+    if type(p.fits) ~= "table" then
+        p.fits = { left = {}, right = {} }
+        if p.flipLeft and p.leftArt then p.fits.left[p.leftArt] = { flip = true } end
+        if p.flipRight and p.rightArt then p.fits.right[p.rightArt] = { flip = true } end
+    end
+    p.fits.left, p.fits.right = p.fits.left or {}, p.fits.right or {}
+    p.scale, p.offsetX, p.offsetY, p.flipLeft, p.flipRight, p.forceShow = nil, nil, nil, nil, nil, nil
+
+    if p.mode ~= "default" and p.mode ~= "hidden" then p.mode = "custom" end
+    if not ns.ART[p.leftArt] then p.leftArt = "set1_left" end
+    if not ns.ART[p.rightArt] then p.rightArt = "set1_right" end
+    if type(p.alpha) ~= "number" then p.alpha = 1 end
+    if p.animate == nil then p.animate = true end
+    return p
+end
+
+local profile
+
+local function LoadProfile()
+    PeixeEndCapsDB = PrepareProfile(PeixeEndCapsDB)
+    if type(PeixeEndCapsDB.minimap) ~= "table" then PeixeEndCapsDB.minimap = {} end
+    if type(PeixeEndCapsCharDB) ~= "table" then PeixeEndCapsCharDB = {} end
+    if PeixeEndCapsCharDB.usePerChar then
         if not PeixeEndCapsCharDB.profile then
-            PeixeEndCapsCharDB.profile = CopyDefaults({}, PeixeEndCapsDB)
-        else
-            PeixeEndCapsCharDB.profile = CopyDefaults(PeixeEndCapsCharDB.profile, ns.DEFAULTS)
+            PeixeEndCapsCharDB.profile = CopyTable(PeixeEndCapsDB)
+            PeixeEndCapsCharDB.profile.minimap = nil
         end
+        PeixeEndCapsCharDB.profile = PrepareProfile(PeixeEndCapsCharDB.profile)
+        profile = PeixeEndCapsCharDB.profile
     else
-        PeixeEndCapsCharDB.usePerChar = false
+        profile = PeixeEndCapsDB
     end
-    self:Apply()
 end
 
 function ns:GetDB()
-    if self:IsPerChar() then
-        PeixeEndCapsCharDB.profile = CopyDefaults(PeixeEndCapsCharDB.profile, ns.DEFAULTS)
-        return PeixeEndCapsCharDB.profile
-    end
-    PeixeEndCapsDB = CopyDefaults(PeixeEndCapsDB, ns.DEFAULTS)
-    return PeixeEndCapsDB
+    return profile
+end
+
+function ns:IsPerChar()
+    return PeixeEndCapsCharDB.usePerChar == true
+end
+
+function ns:SetPerChar(enabled)
+    PeixeEndCapsCharDB.usePerChar = enabled and true or false
+    LoadProfile()
+    self:Refresh()
 end
 
 function ns:ResetProfile()
-    local db = self:GetDB()
-    for k, v in pairs(ns.DEFAULTS) do
-        db[k] = v
-    end
-    self:Apply()
+    local minimap = profile.minimap
+    wipe(profile)
+    profile.minimap = minimap
+    PrepareProfile(profile)
+    self:Refresh()
 end
 
-function ns:ShouldFlipArtwork(art, slotSide, userFlip)
-    local autoMirror = (art and art.mirror and art.naturalSide ~= slotSide) and true or false
-    if userFlip then
-        return not autoMirror
-    end
-    return autoMirror
+function ns:GetArt(side)
+    return ns.ART[side == "left" and profile.leftArt or profile.rightArt]
 end
 
+local function RawFit(side, artId)
+    return profile.fits[side][artId] or profile.fits[OtherSide(side)][artId]
+end
+
+-- Ajuste de una figura en un lado: tamano, separacion, altura y si va volteada
+function ns:GetFit(side, artId)
+    local raw, general = RawFit(side, artId or self:GetArt(side).id), profile.general
+    if raw then
+        return raw.scale or general.scale, raw.x or general.x, raw.y or general.y, raw.flip == true
+    end
+    return general.scale, general.x, general.y, false
+end
+
+local function EditFit(side)
+    local artId = ns:GetArt(side).id
+    local scale, x, y, flip = ns:GetFit(side, artId)
+    local fit = { scale = scale, x = x, y = y, flip = flip or nil }
+    profile.fits[side][artId] = fit
+    return fit
+end
+
+local FIT_INDEX = { scale = 1, x = 2, y = 3 }
+
+-- Cambia un valor. target = "left", "right" o "both"; con "both" las dos figuras cambian lo mismo,
+-- tomando como referencia la de baseSide.
+function ns:SetFit(target, key, value, baseSide)
+    if target ~= "both" then
+        EditFit(target)[key] = Limit(key, value)
+    else
+        -- se leen los dos antes de tocar nada: si es la misma figura en los dos lados, comparten ajuste
+        local left = select(FIT_INDEX[key], self:GetFit("left"))
+        local right = select(FIT_INDEX[key], self:GetFit("right"))
+        local delta = value - (baseSide == "right" and right or left)
+        local leftFit, rightFit = EditFit("left"), EditFit("right")
+        leftFit[key], rightFit[key] = Limit(key, left + delta), Limit(key, right + delta)
+    end
+    self:Refresh()
+end
+
+function ns:SetFlip(side, flip)
+    EditFit(side).flip = flip or nil
+    self:Refresh()
+end
+
+function ns:ResetFit(target)
+    for _, side in ipairs({ "left", "right" }) do
+        if target == "both" or target == side then
+            local fit = EditFit(side)
+            fit.scale, fit.x, fit.y = FACTORY.scale, FACTORY.x, FACTORY.y
+        end
+    end
+    self:Refresh()
+end
+
+function ns:UseFitForAll(side)
+    local scale, x, y = self:GetFit(side)
+    profile.general = { scale = scale, x = x, y = y }
+    for _, fits in pairs(profile.fits) do
+        for artId, fit in pairs(fits) do
+            fits[artId] = fit.flip and { flip = true } or nil
+        end
+    end
+    self:Refresh()
+end
+
+--------------------------------------------------------------------------------
+-- Adornos de Blizzard
+--------------------------------------------------------------------------------
 function ns:DetectBlizzEndCaps()
     if MainActionBar and MainActionBar.EndCaps then
         local ec = MainActionBar.EndCaps
@@ -173,295 +281,249 @@ function ns:DetectBlizzEndCaps()
     return nil, nil, nil, MainActionBar or MainMenuBar or UIParent, "NotFound"
 end
 
+-- Nunca se llama a :Hide() sobre marcos de Blizzard: solo se les pone opacidad 0
+local hookedRegions, hookedBars = {}, {}
+local isAdjustingBlizz = false
+
+local function SetBlizzAlpha(region, alpha)
+    if not region then return end
+    isAdjustingBlizz = true
+    region:SetAlpha(alpha)
+    isAdjustingBlizz = false
+end
+
 local function EnforceBlizzAlpha(region)
-    if isAdjustingBlizz or not region then return end
-    local db = ns:GetDB()
-    if db.mode ~= "default" then
-        isAdjustingBlizz = true
-        region:SetAlpha(0)
-        isAdjustingBlizz = false
+    if not isAdjustingBlizz and profile.mode ~= "default" then
+        SetBlizzAlpha(region, 0)
     end
 end
 
 local function HookBlizzRegion(region)
     if not region or hookedRegions[region] then return end
     hookedRegions[region] = true
-    if region.SetAlpha then
-        hooksecurefunc(region, "SetAlpha", function(self, alpha)
-            if alpha and alpha > 0 then
-                EnforceBlizzAlpha(self)
-            end
-        end)
-    end
-    if region.Show then
-        hooksecurefunc(region, "Show", function(self)
-            EnforceBlizzAlpha(self)
-        end)
-    end
-    if region.SetAtlas then
-        hooksecurefunc(region, "SetAtlas", function(self)
-            EnforceBlizzAlpha(self)
-        end)
+    for _, method in ipairs({ "SetAlpha", "Show", "SetAtlas" }) do
+        if region[method] then
+            hooksecurefunc(region, method, EnforceBlizzAlpha)
+        end
     end
 end
 
-local function HookBarUpdates(bar)
-    if not bar or hookedMethods[bar] then return end
-    hookedMethods[bar] = true
-    if bar.UpdateEndCaps then
-        hooksecurefunc(bar, "UpdateEndCaps", function()
-            ns:Apply()
-        end)
-    end
-    if bar.UpdateGridLayout then
-        hooksecurefunc(bar, "UpdateGridLayout", function()
-            ns:Apply()
-        end)
+local function HookBar(bar)
+    if not bar or hookedBars[bar] then return end
+    hookedBars[bar] = true
+    for _, method in ipairs({ "UpdateEndCaps", "UpdateGridLayout" }) do
+        if bar[method] then
+            hooksecurefunc(bar, method, function() ns:Apply() end)
+        end
     end
 end
 
-local function EnsureCustomFrames(parentFrame)
-    if not customLeftFrame then
-        customLeftFrame = CreateFrame("Frame", "PeixeEndCapsLeftFrame", parentFrame)
-        customLeftFrame:SetFrameLevel((parentFrame:GetFrameLevel() or 1) + 4)
-        customLeftFrame:EnableMouse(false)
+--------------------------------------------------------------------------------
+-- Figuras propias
+--------------------------------------------------------------------------------
+local BASE_SIZE = 128
+ns.Figures = {}   -- ns.Figures.left y ns.Figures.right, cuando existen
 
-        customLeftTex = customLeftFrame:CreateTexture(nil, "OVERLAY")
-        customLeftTex:SetAllPoints(customLeftFrame)
+function ns:ShouldFlip(art, side, userFlip)
+    local autoMirror = art.mirror and art.naturalSide ~= side
+    if userFlip then
+        return not autoMirror
     end
-    if not customRightFrame then
-        customRightFrame = CreateFrame("Frame", "PeixeEndCapsRightFrame", parentFrame)
-        customRightFrame:SetFrameLevel((parentFrame:GetFrameLevel() or 1) + 4)
-        customRightFrame:EnableMouse(false)
+    return autoMirror
+end
 
-        customRightTex = customRightFrame:CreateTexture(nil, "OVERLAY")
-        customRightTex:SetAllPoints(customRightFrame)
+local function GetFigure(side, parent)
+    local figure = ns.Figures[side]
+    if not figure then
+        figure = CreateFrame("Frame", side == "left" and "PeixeEndCapsLeftFrame" or "PeixeEndCapsRightFrame", parent)
+        figure:EnableMouse(false)
+        figure.tex = figure:CreateTexture(nil, "OVERLAY")
+        figure.tex:SetAllPoints(figure)
+        figure.side = side
+        ns.Figures[side] = figure
+    elseif figure:GetParent() ~= parent then
+        figure:SetParent(parent)
     end
+    figure:SetFrameLevel((parent:GetFrameLevel() or 1) + 5)
+    return figure
 end
 
 function ns:Apply()
-    local db = self:GetDB()
+    if not profile then return end
     local container, blizzLeft, blizzRight, mainBar = self:DetectBlizzEndCaps()
 
-    HookBarUpdates(mainBar)
-    if container and container ~= mainBar then
-        HookBarUpdates(container)
-    end
+    HookBar(mainBar)
+    if container ~= mainBar then HookBar(container) end
+    HookBlizzRegion(blizzLeft)
+    HookBlizzRegion(blizzRight)
 
-    if blizzLeft then HookBlizzRegion(blizzLeft) end
-    if blizzRight then HookBlizzRegion(blizzRight) end
+    local blizzAlpha = profile.mode == "default" and 1 or 0
+    SetBlizzAlpha(blizzLeft, blizzAlpha)
+    SetBlizzAlpha(blizzRight, blizzAlpha)
 
-    if db.mode == "default" then
-        isAdjustingBlizz = true
-        if blizzLeft then blizzLeft:SetAlpha(1) end
-        if blizzRight then blizzRight:SetAlpha(1) end
-        isAdjustingBlizz = false
-
-        if customLeftFrame then customLeftFrame:Hide() end
-        if customRightFrame then customRightFrame:Hide() end
+    if profile.mode ~= "custom" then
+        for _, figure in pairs(ns.Figures) do figure:Hide() end
         return
     end
 
-    isAdjustingBlizz = true
-    if blizzLeft then blizzLeft:SetAlpha(0) end
-    if blizzRight then blizzRight:SetAlpha(0) end
-    isAdjustingBlizz = false
+    -- Si el arte de la barra esta oculto en Modo Edicion, las figuras se anclan a los botones
+    local onEndCaps = blizzLeft and blizzRight and container:IsShown()
+    local parent = onEndCaps and container or mainBar
 
-    if db.mode == "hidden" then
-        if customLeftFrame then customLeftFrame:Hide() end
-        if customRightFrame then customRightFrame:Hide() end
-        return
-    end
+    for _, side in ipairs({ "left", "right" }) do
+        local figure = GetFigure(side, parent)
+        local art = self:GetArt(side)
+        local scale, x, y, flip = self:GetFit(side, art.id)
+        local size = BASE_SIZE * scale
+        local inner = side == "left" and "BOTTOMRIGHT" or "BOTTOMLEFT"
+        local outward = side == "left" and -1 or 1
 
-    local useFallbackAnchors = db.forceShow or (not blizzLeft) or (not blizzRight) or (container and not container:IsShown())
-    local targetParent = (useFallbackAnchors and mainBar) or container or mainBar or UIParent
-
-    EnsureCustomFrames(targetParent)
-
-    if customLeftFrame:GetParent() ~= targetParent then
-        customLeftFrame:SetParent(targetParent)
-    end
-    if customRightFrame:GetParent() ~= targetParent then
-        customRightFrame:SetParent(targetParent)
-    end
-
-    local level = (targetParent:GetFrameLevel() or 1) + 5
-    customLeftFrame:SetFrameLevel(level)
-    customRightFrame:SetFrameLevel(level)
-
-    local size = BASE_SIZE * (db.scale or 1.0)
-    customLeftFrame:SetSize(size, size)
-    customRightFrame:SetSize(size, size)
-
-    local ox = db.offsetX or 0
-    local oy = db.offsetY or 0
-
-    customLeftFrame:ClearAllPoints()
-    customRightFrame:ClearAllPoints()
-
-    if not useFallbackAnchors and blizzLeft and blizzRight then
-        customLeftFrame:SetPoint("BOTTOMRIGHT", blizzLeft, "BOTTOMRIGHT", -ox, oy)
-        customRightFrame:SetPoint("BOTTOMLEFT", blizzRight, "BOTTOMLEFT", ox, oy)
-    elseif ActionButton1 and ActionButton12 then
-        customLeftFrame:SetPoint("BOTTOMRIGHT", ActionButton1, "BOTTOMLEFT", -4 - ox, -6 + oy)
-        customRightFrame:SetPoint("BOTTOMLEFT", ActionButton12, "BOTTOMRIGHT", 4 + ox, -6 + oy)
-    else
-        customLeftFrame:SetPoint("BOTTOMRIGHT", targetParent, "BOTTOMLEFT", -ox, oy)
-        customRightFrame:SetPoint("BOTTOMLEFT", targetParent, "BOTTOMRIGHT", ox, oy)
-    end
-
-    local leftArt = ns.ARTWORK_BY_ID[db.leftArt] or ns.ARTWORKS[1]
-    local rightArt = ns.ARTWORK_BY_ID[db.rightArt] or ns.ARTWORKS[2]
-
-    ns.Effects:Show(customLeftFrame, customLeftTex, leftArt, self:ShouldFlipArtwork(leftArt, "left", db.flipLeft), size, db.animate)
-    ns.Effects:Show(customRightFrame, customRightTex, rightArt, self:ShouldFlipArtwork(rightArt, "right", db.flipRight), size, db.animate)
-
-    local alpha = db.alpha or 1.0
-    customLeftFrame:SetAlpha(alpha)
-    customRightFrame:SetAlpha(alpha)
-
-    customLeftFrame:Show()
-    customRightFrame:Show()
-end
-
-function ns:SelectPreset(presetId)
-    local db = self:GetDB()
-    if presetId == "default" or presetId == "hidden" then
-        db.mode = presetId
-    elseif ns.PRESET_BY_ID[presetId] then
-        local preset = ns.PRESET_BY_ID[presetId]
-        db.mode = "custom"
-        db.leftArt = preset.leftId
-        db.rightArt = preset.rightId
-    end
-    self:Apply()
-    if ns.RefreshOptionsUI then
-        ns:RefreshOptionsUI()
-    end
-end
-
-function ns:SelectArtwork(side, artId)
-    local art = ns.ARTWORK_BY_ID[artId]
-    if not art then return end
-    local db = self:GetDB()
-    db.mode = "custom"
-    if side == "left" then
-        db.leftArt = art.id
-    elseif side == "right" then
-        db.rightArt = art.id
-    elseif side == "both" then
-        db.leftArt = art.id
-        db.rightArt = art.id
-    end
-    self:Apply()
-    if ns.RefreshOptionsUI then
-        ns:RefreshOptionsUI()
-    end
-end
-
-function ns:Print(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cFFD4A857[PeixeEndCaps]|r " .. tostring(msg))
-end
-
-local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("ADDON_LOADED")
-eventFrame:RegisterEvent("PLAYER_LOGIN")
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-eventFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
-eventFrame:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR")
-eventFrame:RegisterEvent("UPDATE_VEHICLE_ACTIONBAR")
-eventFrame:RegisterEvent("UI_SCALE_CHANGED")
-
-eventFrame:SetScript("OnEvent", function(self, event, arg1)
-    if event == "ADDON_LOADED" then
-        if arg1 == ADDON_NAME then
-            PeixeEndCapsDB = CopyDefaults(PeixeEndCapsDB, ns.DEFAULTS)
-            PeixeEndCapsCharDB = PeixeEndCapsCharDB or {}
-            if ns.InitOptions then
-                ns:InitOptions()
-            end
+        figure:SetSize(size, size)
+        figure:ClearAllPoints()
+        if onEndCaps then
+            figure:SetPoint(inner, side == "left" and blizzLeft or blizzRight, inner, outward * x, y)
+        elseif ActionButton1 and ActionButton12 then
+            local button = side == "left" and ActionButton1 or ActionButton12
+            figure:SetPoint(inner, button, side == "left" and "BOTTOMLEFT" or "BOTTOMRIGHT", outward * (x + 4), y - 6)
+        else
+            figure:SetPoint(inner, parent, side == "left" and "BOTTOMLEFT" or "BOTTOMRIGHT", outward * x, y)
         end
+
+        ns.Effects:Show(figure, figure.tex, art, self:ShouldFlip(art, side, flip), size, profile.animate)
+        figure:SetAlpha(profile.alpha)
+        figure:Show()
+    end
+end
+
+-- Aplica los cambios a la barra y al panel, si esta abierto
+function ns:Refresh()
+    self:Apply()
+    if self.RefreshPanel then self:RefreshPanel() end
+end
+
+function ns:SetMode(mode)
+    profile.mode = mode
+    self:Refresh()
+end
+
+function ns:SetAlphaValue(value)
+    profile.alpha = Limit("alpha", value)
+    self:Refresh()
+end
+
+function ns:SetAnimate(enabled)
+    profile.animate = enabled and true or false
+    self:Refresh()
+end
+
+function ns:SelectPreset(preset)
+    profile.mode = "custom"
+    profile.leftArt, profile.rightArt = preset.left.id, preset.right.id
+    self:Refresh()
+end
+
+function ns:SelectArt(side, art)
+    profile.mode = "custom"
+    if side ~= "right" then profile.leftArt = art.id end
+    if side ~= "left" then profile.rightArt = art.id end
+    self:Refresh()
+end
+
+function ns:Print(message)
+    DEFAULT_CHAT_FRAME:AddMessage("|cFFD4A857[PeixeEndCaps]|r " .. tostring(message))
+end
+
+--------------------------------------------------------------------------------
+-- Eventos
+--------------------------------------------------------------------------------
+local events = CreateFrame("Frame")
+events:RegisterEvent("ADDON_LOADED")
+events:RegisterEvent("PLAYER_LOGIN")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
+events:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR")
+events:RegisterEvent("UPDATE_VEHICLE_ACTIONBAR")
+events:RegisterEvent("UI_SCALE_CHANGED")
+
+events:SetScript("OnEvent", function(self, event, name)
+    if event == "ADDON_LOADED" then
+        if name ~= ADDON_NAME then return end
+        self:UnregisterEvent("ADDON_LOADED")
+        LoadProfile()
+        if ns.InitOptions then ns:InitOptions() end
     elseif event == "PLAYER_LOGIN" then
         if EditModeManagerFrame then
-            if EditModeManagerFrame.ExitEditMode then
-                hooksecurefunc(EditModeManagerFrame, "ExitEditMode", function()
-                    ns:Apply()
-                end)
-            end
-            if EditModeManagerFrame.UpdateLayoutInfo then
-                hooksecurefunc(EditModeManagerFrame, "UpdateLayoutInfo", function()
-                    ns:Apply()
-                end)
+            for _, method in ipairs({ "ExitEditMode", "UpdateLayoutInfo" }) do
+                if EditModeManagerFrame[method] then
+                    hooksecurefunc(EditModeManagerFrame, method, function() ns:Apply() end)
+                end
             end
         end
+        if ns.InitMinimap then ns:InitMinimap() end
         ns:Apply()
-        if C_Timer and C_Timer.After then
-            C_Timer.After(0.5, function() ns:Apply() end)
-        end
+        C_Timer.After(0.5, function() ns:Apply() end)
     else
         ns:Apply()
     end
 end)
 
+--------------------------------------------------------------------------------
+-- Comandos: el panel lo hace todo; estos son atajos y lo que hace falta para macros.
+-- Los disenos no llevan comando con nombre, a proposito.
+--------------------------------------------------------------------------------
 SLASH_PEIXEENDCAPS1 = "/peixe"
 SLASH_PEIXEENDCAPS2 = "/pec"
 SLASH_PEIXEENDCAPS3 = "/peixeendcaps"
 
-SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
-    local msg = strtrim(string.lower(rawMsg or ""))
-    local cmd, arg = msg:match("^(%S+)%s*(.*)$")
-    cmd = cmd or ""
-    arg = strtrim(arg or "")
+local SIDES = { izq = "left", izquierda = "left", left = "left", der = "right", derecha = "right", right = "right", ambos = "both", both = "both" }
+local SIDE_TEXT = { left = "CHAT_LEFT", right = "CHAT_RIGHT", both = "CHAT_BOTH" }
 
-    local numCmd = tonumber(cmd)
-    if cmd == "" or cmd == "config" or cmd == "options" or cmd == "opciones" then
-        if ns.ToggleOptionsWindow then
-            ns:ToggleOptionsWindow()
-        end
-    elseif numCmd and ns.PRESETS[numCmd] then
-        local preset = ns.PRESETS[numCmd]
-        ns:SelectPreset(preset.id)
-        ns:Print("Diseño aplicado: " .. preset.name .. ".")
-    elseif cmd == "izq" or cmd == "left" or cmd == "der" or cmd == "right" or cmd == "ambos" or cmd == "both" then
-        local idx = tonumber(arg)
-        local art = idx and ns.ARTWORKS[idx] or ns.ARTWORK_BY_ID[arg]
+local COMMANDS = {}
+local function Command(words, run)
+    for word in words:gmatch("%S+") do COMMANDS[word] = run end
+end
+
+Command("panel config options opciones", function() ns:TogglePanel() end)
+Command("mover move", function() ns:StartMoving() end)
+Command("default blizzard off", function() ns:SetMode("default") ns:Print(L.CHAT_DEFAULT) end)
+Command("ocultar hide hidden", function() ns:SetMode("hidden") ns:Print(L.CHAT_HIDDEN) end)
+Command("reset", function() ns:ResetProfile() ns:Print(L.CHAT_RESET) end)
+Command("movimiento motion animar anim", function()
+    ns:SetAnimate(not profile.animate)
+    ns:Print(profile.animate and L.CHAT_MOTION_ON or L.CHAT_MOTION_OFF)
+end)
+Command("minimapa minimap", function()
+    ns:SetMinimapShown(PeixeEndCapsDB.minimap.hide == true)
+    ns:Print(PeixeEndCapsDB.minimap.hide and L.MINIMAP_OFF or L.MINIMAP_ON)
+end)
+Command("debug", function()
+    local container, _, _, mainBar, source = ns:DetectBlizzEndCaps()
+    ns:Print("v" .. ns.VERSION .. " | " .. source
+        .. " | bar=" .. tostring(mainBar and mainBar:GetName())
+        .. " | shown=" .. tostring(container and container:IsShown() or false)
+        .. " | " .. profile.leftArt .. " + " .. profile.rightArt)
+end)
+
+SlashCmdList["PEIXEENDCAPS"] = function(message)
+    local word, rest = strtrim(string.lower(message or "")):match("^(%S*)%s*(.-)$")
+    if word == "" then
+        ns:TogglePanel()
+    elseif SIDES[word] then
+        local art = ns.ART_BY_TAG[rest]
         if art then
-            local side = (cmd == "izq" or cmd == "left") and "left"
-                or ((cmd == "der" or cmd == "right") and "right" or "both")
-            ns:SelectArtwork(side, art.id)
-            local sideTxt = side == "left" and "Izquierda" or (side == "right" and "Derecha" or "Ambos lados")
-            ns:Print(sideTxt .. " -> " .. art.name)
+            ns:SelectArt(SIDES[word], art)
+            ns:Print(L[SIDE_TEXT[SIDES[word]]]:format(art.name))
         else
-            ns:Print("Indica un número del 1 al " .. #ns.ARTWORKS .. " (ej: /peixe izq 17, /peixe der 14, /peixe ambos 15).")
+            ns:Print(L.CHAT_BAD_NUMBER)
         end
-    elseif cmd == "default" or cmd == "blizzard" or cmd == "off" then
-        ns:SelectPreset("default")
-        ns:Print("Restaurados los adornos por defecto de Blizzard.")
-    elseif cmd == "hide" or cmd == "ocultar" or cmd == "hidden" then
-        ns:SelectPreset("hidden")
-        ns:Print("Adornos laterales ocultos.")
-    elseif cmd == "reset" then
-        ns:ResetProfile()
-        if ns.RefreshOptionsUI then ns:RefreshOptionsUI() end
-        ns:Print("Configuración restablecida a los valores por defecto.")
-    elseif cmd == "movimiento" or cmd == "animar" or cmd == "anim" then
-        local db = ns:GetDB()
-        db.animate = not db.animate
-        ns:Apply()
-        if ns.RefreshOptionsUI then ns:RefreshOptionsUI() end
-        ns:Print(db.animate and "Movimiento suave activado." or "Movimiento suave desactivado.")
-    elseif cmd == "debug" then
-        local container, blizzLeft, blizzRight, mainBar, source = ns:DetectBlizzEndCaps()
-        ns:Print("Detector: " .. tostring(source)
-            .. " | Container=" .. tostring(container and container:GetName() or "anon")
-            .. " | MainBar=" .. tostring(mainBar and mainBar:GetName() or "anon")
-            .. " | Shown=" .. tostring(container and container:IsShown() or false))
+    elseif ns.PRESET_BY_TAG[word] then
+        ns:SelectPreset(ns.PRESET_BY_TAG[word])
+        ns:Print(L.CHAT_APPLIED:format(ns.PRESET_BY_TAG[word].name))
+    elseif word:match("^p?%d+$") then
+        ns:Print(L.CHAT_BAD_NUMBER)
+    elseif COMMANDS[word] then
+        COMMANDS[word]()
     else
-        ns:Print("Comandos disponibles:")
-        ns:Print("  /peixe  - Abre el panel, donde se elige todo")
-        ns:Print("  /peixe default | ocultar | reset | movimiento")
-        ns:Print("Para macros, con el número que muestra el panel:")
-        ns:Print("  /peixe <1-" .. #ns.PRESETS .. ">  - Pone un set completo")
-        ns:Print("  /peixe izq | der | ambos <1-" .. #ns.ARTWORKS .. ">  - Pone una sola figura")
+        for i = 1, 4 do ns:Print(L["HELP_" .. i]) end
     end
 end

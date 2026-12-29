@@ -151,6 +151,7 @@ local function Build(slot, fx)
                     tex = Acquire(slot, e, e.file or "fx_spark", size, size),
                     x = (e.x + ((i * 0.7548777) % 1 - 0.5) * e.w) / 100,
                     y = e.y / 100,
+                    w = size, h = size,
                     period = e.period * (0.8 + 0.5 * ((i * 0.29) % 1)),
                 }
             end
@@ -164,6 +165,7 @@ local function Build(slot, fx)
                 tex = Acquire(slot, e, e.file, box[3] / 100, box[4] / 100),
                 x = (box[1] + box[3] / 2) / 100,
                 y = (box[2] + box[4] / 2) / 100,
+                w = box[3] / 100, h = box[4] / 100,
             }
             Place(slot, run, run.x, run.y)
             slot.runs[#slot.runs + 1] = run
@@ -179,7 +181,15 @@ function FX:Show(frame, mainTex, art, flip, size, animate)
         frame.peixeFx = slot
     end
     animate = (animate and art.fx) and true or false
-    if slot.art == art and slot.flip == flip and slot.size == size and slot.animate == animate then
+    if slot.art == art and slot.flip == flip and slot.animate == animate then
+        if slot.size ~= size then
+            -- solo cambia el tamano: se reajusta lo que ya hay, sin volver a montarlo
+            slot.size = size
+            for _, run in ipairs(slot.runs) do
+                run.tex:SetSize(run.w * size, run.h * size)
+                Place(slot, run, run.x, run.y)
+            end
+        end
         return
     end
     slot.art, slot.flip, slot.size, slot.animate = art, flip, size, animate

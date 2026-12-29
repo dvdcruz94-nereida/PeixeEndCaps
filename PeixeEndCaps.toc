@@ -1,13 +1,27 @@
 ## Interface: 16001
 ## Title: |cFFD4A857Peixe|r|cFFC0C8D0EndCaps|r
-## Notes: Cambia los grifos de la barra de acción por adornos de varios estilos (clásicos, fantasía, píxel art, realistas y artísticos), combinables libremente.
+## Notes: Replaces the action bar gryphons with other figures. Type /peixe to choose them.
+## Notes-esES: Cambia los grifos de la barra de acción por otras figuras. Escribe /peixe para elegirlas.
+## Notes-esMX: Cambia los grifos de la barra de acción por otras figuras. Escribe /peixe para elegirlas.
 ## Author: Peixe
-## Version: 1.5.1
+## Version: 2.0.0
+## IconTexture: Interface\AddOns\PeixeEndCaps\Textures\icon.tga
+## Category: Action Bars
+## Category-esES: Barras de acción
+## Category-esMX: Barras de acción
+## AddonCompartmentFunc: PeixeEndCaps_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: PeixeEndCaps_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: PeixeEndCaps_OnAddonCompartmentLeave
 ## X-Curse-Project-ID: 1916328
 ## SavedVariables: PeixeEndCapsDB
 ## SavedVariablesPerCharacter: PeixeEndCapsCharDB
 
+Locales.lua
 Sets.lua
+Personal.lua
 Effects.lua
 Core.lua
+Widgets.lua
+Mover.lua
+Minimap.lua
 Options.lua

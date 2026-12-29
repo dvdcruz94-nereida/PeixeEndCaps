@@ -1,651 +1,552 @@
 local ADDON_NAME, ns = ...
+if not ns.TABS then return end
 
-if not ns.PRESETS then return end -- actualizado con el juego abierto: ver el aviso en Core.lua
+--[[--------------------------------------------------------------------------
+    PANEL (/peixe)
 
-local optionsWindow
-local blizzPanel
-local refreshCallbacks = {}
+    Izquierda: pestanas, selector de personaje (en Personalizados) y galeria.
+    Derecha: vista previa grande y animada, y los ajustes.
+    La galeria reparte el hueco sola: cuantos menos disenos hay, mas grandes se ven,
+    y si no caben todos aparece una barra para desplazarse.
+----------------------------------------------------------------------------]]
 
-local function AddRefresh(fn)
-    table.insert(refreshCallbacks, fn)
+local L, UI = ns.L, ns.UI
+
+local WIDTH, HEIGHT = 1240, 780
+local LEFT_X, LEFT_W = 20, 752
+local RIGHT_X, RIGHT_W = 800, 420
+local GALLERY_BOTTOM = -760
+local GAP = 8
+
+local window
+local view = { pick = "set", offset = 0, fitTarget = "both" }
+
+--------------------------------------------------------------------------------
+-- Lo que se esta viendo
+--------------------------------------------------------------------------------
+-- Disenos de la galeria: sets completos, o figuras sueltas si se elige para un solo lado
+local function GetItems()
+    if view.pick == "set" then return view.group.presets end
+    local items = {}
+    for _, preset in ipairs(view.group.presets) do
+        items[#items + 1] = preset.left
+        items[#items + 1] = preset.right
+    end
+    return items
 end
 
-function ns:RefreshOptionsUI()
-    for _, fn in ipairs(refreshCallbacks) do
-        fn()
+local function SetView(tab, group)
+    view.tab, view.group = tab, group or tab.groups[1]
+    view.offset, view.hover = 0, nil
+    ns:RefreshPanel()
+end
+
+local function SetPick(pick)
+    view.pick, view.offset, view.hover = pick, 0, nil
+    ns:RefreshPanel()
+end
+
+-- Abre el panel por la pestana del diseno que se esta usando
+local function ViewCurrent()
+    local group = ns:GetArt("left").preset.group
+    for _, tab in ipairs(ns.TABS) do
+        for _, candidate in ipairs(tab.groups) do
+            if candidate == group then
+                view.tab, view.group = tab, group
+            end
+        end
+    end
+    view.offset, view.hover = 0, nil
+end
+
+-- Reparto de la galeria: columnas y filas con las que las figuras salen mas grandes
+local function GetLayout(count, height)
+    local single = view.pick ~= "set"
+    local maxCells = single and 24 or 12
+    local scrolls = count > maxCells
+    local width = LEFT_W - (scrolls and 18 or 0)
+    local wanted = math.min(count, maxCells)
+    local best
+    for cols = 1, 6 do
+        for rows = 1, 4 do
+            if cols * rows >= wanted then
+                local w = (width - GAP * (cols - 1)) / cols
+                local h = (height - GAP * (rows - 1)) / rows
+                local figure = math.floor(math.min(single and w - 14 or (w - 24) / 2, h - (single and 48 or 46), 236))
+                if not best or figure > best.figure then
+                    best = { cols = cols, rows = rows, w = w, h = math.min(h, figure + 96), figure = figure }
+                end
+            end
+        end
+    end
+    best.scrolls = scrolls
+    -- altura de los pies de las figuras: por encima del nombre y con el hueco sobrante repartido
+    best.base = (single and 36 or 28) + math.max(0, best.h - best.figure - (single and 48 or 46)) * 0.4
+    return best
+end
+
+--------------------------------------------------------------------------------
+-- Pestanas y personajes
+--------------------------------------------------------------------------------
+local function CreateTabs(parent)
+    -- Personalizados va un poco separada de las categorias genericas y es algo mas ancha
+    local gap, apart, wider = 6, 14, 28
+    local width = math.min(170, (LEFT_W - apart - wider - gap * (#ns.TABS - 1)) / #ns.TABS)
+    for i, tab in ipairs(ns.TABS) do
+        local button = UI.Button(parent, width + (tab.personal and wider or 0), 32, tab.name .. "  |cFF8E929B" .. tab.count .. "|r", function() SetView(tab) end)
+        button:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X + (i - 1) * (width + gap) + (tab.personal and i > 1 and apart or 0), -52)
+        button.label:SetFontObject(GameFontHighlight)
+        UI.Tip(button, tab.name, tab.desc)
+        UI.OnRefresh(function() button:SetSelected(view.tab == tab) end)
     end
 end
 
-local function ApplyDarkBackdrop(frame, borderR, borderG, borderB, bgAlpha)
-    if BackdropTemplateMixin and not frame.SetBackdrop then
-        Mixin(frame, BackdropTemplateMixin)
+-- Un boton por personaje; con flechas si no caben todos
+local function CreateCharacterRow(parent)
+    local VISIBLE, WIDTH_EACH, X = 4, 142, LEFT_X + 78
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(LEFT_W, 26)
+    row:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X, -128)
+    UI.Text(row, "GameFontHighlightSmall", 0, -7, L.CHARACTER, "gray")
+
+    local first, buttons = 1, {}
+    for i = 1, VISIBLE do
+        local button = UI.Button(row, WIDTH_EACH, 26, "", function(self) SetView(view.tab, self.group) end)
+        button:SetPoint("TOPLEFT", row, "TOPLEFT", X - LEFT_X + (i - 1) * (WIDTH_EACH + 6), 0)
+        buttons[i] = button
     end
-    if frame.SetBackdrop then
-        frame:SetBackdrop({
-            bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            tile = true,
-            tileSize = 32,
-            edgeSize = 14,
-            insets = { left = 3, right = 3, top = 3, bottom = 3 },
-        })
-        frame:SetBackdropColor(0.08, 0.09, 0.11, bgAlpha or 0.94)
-        frame:SetBackdropBorderColor(borderR or 0.72, borderG or 0.58, borderB or 0.30, 1)
+    local function Step(delta)
+        first = math.max(1, math.min(first + delta, #view.tab.groups - VISIBLE + 1))
+        ns:RefreshPanel()
+    end
+    local prev = UI.Button(row, 22, 26, "<", function() Step(-1) end)
+    prev:SetPoint("TOPRIGHT", row, "TOPRIGHT", -26, 0)
+    local following = UI.Button(row, 22, 26, ">", function() Step(1) end)
+    following:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
+
+    UI.OnRefresh(function()
+        row:SetShown(view.tab.personal == true)
+        if not view.tab.personal then return end
+        local groups = view.tab.groups
+        for i, button in ipairs(buttons) do
+            local group = groups[first + i - 1]
+            button.group = group
+            button:SetShown(group ~= nil)
+            if group then
+                button.label:SetText(group.name .. "  |cFF8E929B" .. #group.presets .. "|r")
+                button:SetSelected(group == view.group)
+            end
+        end
+        prev:SetShown(#groups > VISIBLE)
+        following:SetShown(#groups > VISIBLE)
+    end)
+end
+
+--------------------------------------------------------------------------------
+-- Galeria
+--------------------------------------------------------------------------------
+local function IsInUse(item)
+    local db = ns:GetDB()
+    if db.mode ~= "custom" then return false end
+    if view.pick == "set" then
+        return db.leftArt == item.left.id and db.rightArt == item.right.id
+    end
+    return ns:GetArt(view.pick) == item
+end
+
+local function SetFigure(texture, art, side)
+    local _, _, _, flip = ns:GetFit(side, art.id)
+    texture:SetTexture(art.texture)
+    if ns:ShouldFlip(art, side, flip) then
+        texture:SetTexCoord(1, 0, 0, 1)
     else
-        local bg = frame:CreateTexture(nil, "BACKGROUND")
-        bg:SetAllPoints(frame)
-        bg:SetColorTexture(0.08, 0.09, 0.11, bgAlpha or 0.92)
+        texture:SetTexCoord(0, 1, 0, 1)
     end
 end
 
-local function CreateSectionTitle(parent, text, x, y)
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    fs:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    fs:SetText("|cFFD4A857" .. text .. "|r")
-    return fs
+local function CreateCard(gallery)
+    local card = CreateFrame("Button", nil, gallery)
+    UI.Backdrop(card, "normal")
+    card.first = card:CreateTexture(nil, "ARTWORK")
+    card.second = card:CreateTexture(nil, "ARTWORK")
+
+    card.title = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    card.title:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 5, 8)
+    card.title:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -5, 8)
+    card.title:SetMaxLines(2)
+    card.style = UI.Text(card, "GameFontHighlightSmall", 9, -8, "", "gray")
+    card.used = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    card.used:SetPoint("TOPRIGHT", card, "TOPRIGHT", -9, -8)
+    card.used:SetText(L.NOW)
+    UI.Color(card.used, "gold")
+
+    function card:Update()
+        self:SetLook(self.inUse and "selected" or view.hoverCard == self and "hover" or "normal")
+    end
+
+    card:SetScript("OnClick", function(self)
+        UI.ClickSound()
+        if view.pick == "set" then ns:SelectPreset(self.item) else ns:SelectArt(view.pick, self.item) end
+    end)
+    card:SetScript("OnEnter", function(self)
+        view.hoverCard = self
+        view.hover = self.item
+        self:Update()
+        gallery.preview()
+        local item = self.item
+        local command = view.pick == "set" and "/peixe " .. item.tag
+            or "/peixe " .. (ns.LANG == "es" and (view.pick == "left" and "izq " or "der ") or view.pick .. " ") .. item.tag
+        local preset = item.preset or item
+        UI.ShowTip(self, item.name,
+            item.desc and { item.desc },
+            preset.animated and { L.MOTION_TAG, "teal" },
+            { view.pick == "set" and L.CLICK_SET or view.pick == "left" and L.CLICK_LEFT or L.CLICK_RIGHT },
+            { L.MACRO:format(command), "gray" })
+    end)
+    card:SetScript("OnLeave", function(self)
+        if view.hoverCard == self then view.hoverCard, view.hover = nil, nil end
+        self:Update()
+        gallery.preview()
+        UI.HideTip()
+    end)
+    return card
 end
 
-local function CreateStyledSlider(parent, name, label, minVal, maxVal, step, formatFn, getVal, setVal, x, y, width)
-    local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(width or 270, 42)
-    holder:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-
-    local title = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    title:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
-    title:SetText(label)
-
-    local valueText = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    valueText:SetPoint("TOPRIGHT", holder, "TOPRIGHT", 0, 0)
-    valueText:SetTextColor(0.88, 0.76, 0.45)
-
-    local slider = CreateFrame("Slider", name, holder)
-    slider:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -15)
-    slider:SetSize(width or 270, 16)
-    slider:SetOrientation("HORIZONTAL")
-    slider:SetMinMaxValues(minVal, maxVal)
-    slider:SetValueStep(step)
-    slider:SetObeyStepOnDrag(true)
-    slider:EnableMouse(true)
-
-    local track = slider:CreateTexture(nil, "BACKGROUND")
-    track:SetPoint("LEFT", slider, "LEFT", 0, 0)
-    track:SetPoint("RIGHT", slider, "RIGHT", 0, 0)
-    track:SetHeight(6)
-    track:SetColorTexture(0.18, 0.19, 0.22, 1)
-
-    local trackBorder = slider:CreateTexture(nil, "BORDER")
-    trackBorder:SetPoint("TOPLEFT", track, "TOPLEFT", -1, 1)
-    trackBorder:SetPoint("BOTTOMRIGHT", track, "BOTTOMRIGHT", 1, -1)
-    trackBorder:SetColorTexture(0.55, 0.44, 0.24, 0.85)
-
-    local thumb = slider:CreateTexture(nil, "OVERLAY")
-    thumb:SetSize(14, 18)
-    thumb:SetColorTexture(0.86, 0.70, 0.34, 1)
-    slider:SetThumbTexture(thumb)
-
-    local lowText = holder:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    lowText:SetPoint("TOPLEFT", slider, "BOTTOMLEFT", 0, -1)
-    lowText:SetText(formatFn(minVal))
-
-    local highText = holder:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    highText:SetPoint("TOPRIGHT", slider, "BOTTOMRIGHT", 0, -1)
-    highText:SetText(formatFn(maxVal))
-
+local function CreateGallery(parent)
+    local gallery = CreateFrame("Frame", nil, parent)
+    gallery:EnableMouseWheel(true)
+    local cards = {}
+    local layout, items, maxOffset = nil, nil, 0
     local updating = false
-    slider:SetScript("OnValueChanged", function(self, value)
-        if updating then return end
-        local rounded = math.floor(value / step + 0.5) * step
-        valueText:SetText(formatFn(rounded))
-        setVal(rounded)
-        ns:Apply()
-    end)
 
-    AddRefresh(function()
-        updating = true
-        local v = getVal()
-        slider:SetValue(v)
-        valueText:SetText(formatFn(v))
-        updating = false
-    end)
+    local bar = CreateFrame("Slider", nil, gallery)
+    bar:SetOrientation("VERTICAL")
+    bar:SetPoint("TOPRIGHT", gallery, "TOPRIGHT", 0, 0)
+    bar:SetPoint("BOTTOMRIGHT", gallery, "BOTTOMRIGHT", 0, 0)
+    bar:SetWidth(10)
+    bar:SetValueStep(1)
+    bar:SetObeyStepOnDrag(true)
+    bar:EnableMouse(true)
+    local track = bar:CreateTexture(nil, "BACKGROUND")
+    track:SetAllPoints(bar)
+    track:SetColorTexture(0.12, 0.13, 0.15, 1)
+    local thumb = bar:CreateTexture(nil, "OVERLAY")
+    thumb:SetSize(10, 70)
+    thumb:SetColorTexture(0.66, 0.52, 0.26, 1)
+    bar:SetThumbTexture(thumb)
 
-    return holder
-end
-
-local function CreateStyledCheckbox(parent, label, getVal, setVal, x, y)
-    local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    cb:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    cb:SetSize(22, 22)
-
-    local text = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    text:SetPoint("LEFT", cb, "RIGHT", 4, 0)
-    text:SetText(label)
-
-    cb:SetScript("OnClick", function(self)
-        setVal(self:GetChecked() and true or false)
-        ns:Apply()
-        ns:RefreshOptionsUI()
-    end)
-
-    AddRefresh(function()
-        cb:SetChecked(getVal() and true or false)
-    end)
-
-    return cb
-end
-
--- Lo que se ve en el panel: una categoria y, si tiene muchos sets, una pagina de ella.
--- La misma pagina manda en las tarjetas y en las miniaturas de los dos lados.
-local PAGE_SETS = 12
-local view = { page = 1 }
-
-local function PageCount()
-    return math.max(1, math.ceil(#view.category.presets / PAGE_SETS))
-end
-
-local function PagePreset(slot)
-    return view.category.presets[(view.page - 1) * PAGE_SETS + slot]
-end
-
-local function PageSize()
-    return math.min(PAGE_SETS, #view.category.presets - (view.page - 1) * PAGE_SETS)
-end
-
-local function SetView(category, page)
-    view.category = category
-    view.page = math.max(1, math.min(page or 1, PageCount()))
-    ns:RefreshOptionsUI()
-end
-
--- Abre el panel por la categoria (y la pagina) del diseno que se esta usando
-local function ViewCurrentArt()
-    local art = ns.ARTWORK_BY_ID[ns:GetDB().leftArt] or ns.ARTWORKS[1]
-    view.category, view.page = art.preset.category, 1
-    for i, preset in ipairs(view.category.presets) do
-        if preset == art.preset then
-            view.page = math.ceil(i / PAGE_SETS)
+    local function ScrollTo(offset)
+        offset = math.max(0, math.min(maxOffset, math.floor(offset + 0.5)))
+        if offset ~= view.offset then
+            view.offset, view.hover, view.hoverCard = offset, nil, nil
+            UI.HideTip()
+            ns:RefreshPanel()
         end
     end
-end
-
-local function SetSelectedLook(frame, selected)
-    if not frame.SetBackdropBorderColor then return end
-    if selected then
-        frame:SetBackdropBorderColor(0.95, 0.78, 0.25, 1)
-        frame:SetBackdropColor(0.20, 0.17, 0.10, 0.96)
-    else
-        frame:SetBackdropBorderColor(0.36, 0.38, 0.42, 0.9)
-        frame:SetBackdropColor(0.09, 0.10, 0.12, 0.87)
-    end
-end
-
-local function Resize(frame, w, h)
-    frame:SetSize(w, h)
-    if frame.OnBackdropSizeChanged then
-        frame:OnBackdropSizeChanged()
-    end
-end
-
-local function CreateCategoryTabs(parent, x, y, width)
-    local gap = 6
-    local tabW = (width - gap * (#ns.CATEGORIES - 1)) / #ns.CATEGORIES
-    for i, category in ipairs(ns.CATEGORIES) do
-        local tab = CreateFrame("Button", nil, parent)
-        tab:SetSize(tabW, 24)
-        tab:SetPoint("TOPLEFT", parent, "TOPLEFT", x + (i - 1) * (tabW + gap), y)
-        ApplyDarkBackdrop(tab, 0.36, 0.38, 0.42, 0.87)
-
-        local highlight = tab:CreateTexture(nil, "HIGHLIGHT")
-        highlight:SetAllPoints(tab)
-        highlight:SetColorTexture(0.85, 0.70, 0.35, 0.12)
-
-        local label = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        label:SetPoint("CENTER", tab, "CENTER", 0, 0)
-        label:SetText(category.name .. " |cFF9A9AA2" .. #category.presets .. "|r")
-
-        tab:SetScript("OnClick", function()
-            SetView(category, 1)
-        end)
-        tab:SetScript("OnEnter", function(self)
-            if GameTooltip then
-                GameTooltip:SetOwner(self, "ANCHOR_TOP")
-                GameTooltip:SetText(category.name, 0.95, 0.82, 0.45)
-                GameTooltip:AddLine(category.desc, 0.85, 0.85, 0.85, true)
-                GameTooltip:Show()
-            end
-        end)
-        tab:SetScript("OnLeave", function()
-            if GameTooltip then GameTooltip:Hide() end
-        end)
-
-        AddRefresh(function()
-            SetSelectedLook(tab, view.category == category)
-        end)
-    end
-end
-
--- Flechas de pagina: solo aparecen si la categoria tiene mas de 12 sets
-local function CreatePager(parent, right, y)
-    local function Arrow(text, x, step)
-        local btn = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-        btn:SetSize(24, 18)
-        btn:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y + 3)
-        btn:SetText(text)
-        btn:SetScript("OnClick", function()
-            SetView(view.category, view.page + step)
-        end)
-        return btn
-    end
-    local prev, following = Arrow("<", right - 90, -1), Arrow(">", right - 24, 1)
-    local label = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    label:SetPoint("CENTER", parent, "TOPLEFT", right - 45, y - 6)
-
-    AddRefresh(function()
-        local pages = PageCount()
-        prev:SetShown(pages > 1)
-        following:SetShown(pages > 1)
-        label:SetShown(pages > 1)
-        label:SetText(view.page .. " / " .. pages)
+    bar:SetScript("OnValueChanged", function(_, value)
+        if not updating then ScrollTo(value) end
     end)
-end
+    gallery:SetScript("OnMouseWheel", function(_, direction) ScrollTo(view.offset - direction) end)
 
--- Tarjetas de sets: cuantos menos haya en la pagina, mas grandes (el hueco total es siempre el mismo)
-local function CardLayout(count)
-    if count <= 2 then return 2, 288, 210, 130, 10 end
-    if count <= 4 then return 2, 288, 102, 76, 48 end
-    return 4, 140, 66, 40, 20
-end
+    UI.OnRefresh(function()
+        local top = view.tab.personal and -164 or -132
+        local height = top - GALLERY_BOTTOM
+        gallery:ClearAllPoints()
+        gallery:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X, top)
+        gallery:SetSize(LEFT_W, height)
 
-local function CreatePresetCard(parent, slot, x, y)
-    local btn = CreateFrame("Button", nil, parent)
-    btn:SetSize(140, 66)
-    ApplyDarkBackdrop(btn, 0.40, 0.42, 0.46, 0.85)
+        items = GetItems()
+        layout = GetLayout(#items, height)
+        maxOffset = math.max(0, math.ceil(#items / layout.cols) - layout.rows)
+        view.offset = math.min(view.offset, maxOffset)
 
-    local highlight = btn:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetAllPoints(btn)
-    highlight:SetColorTexture(0.85, 0.70, 0.35, 0.12)
+        bar:SetShown(layout.scrolls)
+        if layout.scrolls then
+            updating = true
+            bar:SetMinMaxValues(0, maxOffset)
+            bar:SetValue(view.offset)
+            updating = false
+        end
 
-    local title = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    title:SetPoint("TOP", btn, "TOP", 0, -5)
-
-    local leftTex = btn:CreateTexture(nil, "ARTWORK")
-    local rightTex = btn:CreateTexture(nil, "ARTWORK")
-
-    local desc = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", btn, "TOPLEFT", 14, -164)
-    desc:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -14, -164)
-    desc:SetTextColor(0.72, 0.74, 0.78)
-
-    btn:SetScript("OnClick", function()
-        ns:SelectPreset(btn.preset.id)
-    end)
-
-    btn:SetScript("OnEnter", function(self)
-        if GameTooltip then
-            GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText(btn.preset.index .. ". " .. btn.preset.name, 0.95, 0.82, 0.45)
-            GameTooltip:AddLine(btn.preset.desc, 0.85, 0.85, 0.85, true)
-            if btn.preset.leftArt.fx or btn.preset.rightArt.fx then
-                GameTooltip:AddLine("Tiene movimiento suave.", 0.55, 0.80, 1.00, true)
+        local shown = layout.cols * layout.rows
+        for i = 1, math.max(shown, #cards) do
+            local item = i <= shown and items[view.offset * layout.cols + i] or nil
+            local card = cards[i]
+            if item and not card then
+                card = CreateCard(gallery)
+                cards[i] = card
             end
-            GameTooltip:Show()
+            if card then
+                card.item = item
+                card:SetShown(item ~= nil)
+            end
+            if item then
+                local col, row = (i - 1) % layout.cols, math.floor((i - 1) / layout.cols)
+                local figure, single = layout.figure, view.pick ~= "set"
+                card:ClearAllPoints()
+                card:SetPoint("TOPLEFT", gallery, "TOPLEFT", col * (layout.w + GAP), -row * (layout.h + GAP))
+                card:SetSize(layout.w, layout.h)
+
+                card.first:SetSize(figure, figure)
+                card.first:ClearAllPoints()
+                card.first:SetPoint(single and "BOTTOM" or "BOTTOMRIGHT", card, "BOTTOM", single and 0 or -4, layout.base)
+                card.second:SetShown(not single)
+                if single then
+                    SetFigure(card.first, item, view.pick)
+                else
+                    card.second:SetSize(figure, figure)
+                    card.second:ClearAllPoints()
+                    card.second:SetPoint("BOTTOMLEFT", card, "BOTTOM", 4, layout.base)
+                    SetFigure(card.first, item.left, "left")
+                    SetFigure(card.second, item.right, "right")
+                end
+                -- de una figura suelta basta lo que la distingue: "Murloc Guardian: Espada y Escudo" -> "Espada y Escudo"
+                card.title:SetText(single and item.name:match(":%s*(.+)$") or item.name)
+                card.style:SetText(not single and item.style or "")
+                card.inUse = IsInUse(item)
+                card.used:SetShown(card.inUse and not single)
+                UI.Color(card.title, card.inUse and "gold" or "white")
+                card:Update()
+            end
         end
     end)
-    btn:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
-    end)
-
-    AddRefresh(function()
-        local preset = PagePreset(slot)
-        btn.preset = preset
-        btn:SetShown(preset ~= nil)
-        if not preset then return end
-
-        local count = PageSize()
-        local cols, w, h, preview, inset = CardLayout(count)
-        local col, row = (slot - 1) % cols, math.floor((slot - 1) / cols)
-        Resize(btn, w, h)
-        btn:ClearAllPoints()
-        btn:SetPoint("TOPLEFT", parent, "TOPLEFT", x + col * (w + 8), y - row * (h + 6))
-
-        leftTex:SetSize(preview, preview)
-        leftTex:ClearAllPoints()
-        leftTex:SetPoint("TOPLEFT", btn, "TOPLEFT", inset, -20)
-        leftTex:SetTexture(preset.leftArt.texture)
-        rightTex:SetSize(preview, preview)
-        rightTex:ClearAllPoints()
-        rightTex:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -inset, -20)
-        rightTex:SetTexture(preset.rightArt.texture)
-        title:SetText(preset.index .. ". " .. preset.name)
-        desc:SetText(preset.desc)
-        desc:SetShown(count <= 2)
-
-        local db = ns:GetDB()
-        SetSelectedLook(btn, db.mode == "custom" and db.leftArt == preset.leftId and db.rightArt == preset.rightId)
-    end)
+    return gallery
 end
 
--- Miniaturas de un lado: 8 x 3, o mas grandes si la pagina tiene pocos sets
-local function TileLayout(count)
-    if count <= 2 then return 4, 66, 5 end
-    if count <= 5 then return 5, 51, 5 end
-    return 8, 32, 3
-end
+--------------------------------------------------------------------------------
+-- Vista previa
+--------------------------------------------------------------------------------
+local function CreateStage(parent)
+    local FIGURE = 200
+    local stage = CreateFrame("Frame", nil, parent)
+    stage:SetSize(RIGHT_W, 306)
+    stage:SetPoint("TOPLEFT", parent, "TOPLEFT", RIGHT_X, -52)
+    UI.Backdrop(stage, "normal")
+    local light = stage:CreateTexture(nil, "ARTWORK")
+    light:SetPoint("TOPLEFT", stage, "TOPLEFT", 2, -2)
+    light:SetPoint("BOTTOMRIGHT", stage, "BOTTOMRIGHT", -2, 2)
+    light:SetTexture(ns.TEX_PATH .. "ui_stage.tga")
 
-local function CreateSideArtworkPicker(parent, titleLabel, side, x, y)
-    local dbKey = (side == "left") and "leftArt" or "rightArt"
-    local flipKey = (side == "left") and "flipLeft" or "flipRight"
+    local status = UI.Text(stage, "GameFontHighlightSmall", 14, -12, "", "gold")
+    local title = UI.Text(stage, "GameFontNormalLarge", 14, -28, "", "white", RIGHT_W - 28)
+    local desc = UI.Text(stage, "GameFontHighlightSmall", 14, -50, "", "gray", RIGHT_W - 28)
 
-    local header = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    header:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    header:SetText(titleLabel)
+    local figures, names = {}, {}
+    for _, side in ipairs({ "left", "right" }) do
+        local x = side == "left" and 7 or RIGHT_W - 7 - FIGURE
+        local figure = CreateFrame("Frame", nil, stage)
+        figure:SetSize(FIGURE, FIGURE)
+        figure:SetPoint("BOTTOMLEFT", stage, "BOTTOMLEFT", x, 10)
+        figure.tex = figure:CreateTexture(nil, "OVERLAY")
+        figure.tex:SetAllPoints(figure)
+        figures[side] = figure
 
-    local selectedLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    selectedLabel:SetPoint("LEFT", header, "RIGHT", 6, 0)
-    selectedLabel:SetTextColor(0.88, 0.76, 0.45)
+        names[side] = UI.Text(parent, "GameFontHighlightSmall", RIGHT_X + x, -364, "", "white", FIGURE, "CENTER")
+        local flip = UI.Checkbox(parent, 0, 0, L.FLIP, L.FLIP_TIP,
+            function() return (select(4, ns:GetFit(side))) end,
+            function(value) ns:SetFlip(side, value) end)
+        flip:ClearAllPoints()
+        flip:SetPoint("TOPLEFT", parent, "TOPLEFT", RIGHT_X + x + (FIGURE - flip.fullWidth) / 2, -388)
+    end
 
-    for i = 1, PAGE_SETS * 2 do
-        local tile = CreateFrame("Button", nil, parent)
-        tile:SetSize(32, 32)
-        ApplyDarkBackdrop(tile, 0.35, 0.37, 0.42, 0.90)
-
-        local tex = tile:CreateTexture(nil, "ARTWORK")
-        tex:SetPoint("TOPLEFT", tile, "TOPLEFT", 2, -2)
-        tex:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", -2, 2)
-
-        local hl = tile:CreateTexture(nil, "HIGHLIGHT")
-        hl:SetAllPoints(tile)
-        hl:SetColorTexture(0.90, 0.75, 0.35, 0.18)
-
-        tile:SetScript("OnClick", function()
-            ns:SelectArtwork(side, tile.art.id)
-        end)
-
-        tile:SetScript("OnEnter", function(self)
-            if GameTooltip then
-                GameTooltip:SetOwner(self, "ANCHOR_TOP")
-                GameTooltip:SetText(tile.art.index .. ". " .. tile.art.name, 0.95, 0.82, 0.45)
-                GameTooltip:AddLine("Clic para colocar en el lado " .. (side == "left" and "izquierdo." or "derecho."), 0.85, 0.85, 0.85, true)
-                GameTooltip:Show()
-            end
-        end)
-        tile:SetScript("OnLeave", function()
-            if GameTooltip then GameTooltip:Hide() end
-        end)
-
-        AddRefresh(function()
-            local preset = PagePreset(math.ceil(i / 2))
-            local art = preset and (i % 2 == 1 and preset.leftArt or preset.rightArt)
-            tile.art = art
-            tile:SetShown(art ~= nil)
-            if not art then return end
-
-            local cols, size, gap = TileLayout(PageSize())
-            local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
-            Resize(tile, size, size)
-            tile:ClearAllPoints()
-            tile:SetPoint("TOPLEFT", parent, "TOPLEFT", x + col * (size + gap), y - 16 - row * (size + gap))
-
-            local db = ns:GetDB()
-            tex:SetTexture(art.texture)
-            if ns:ShouldFlipArtwork(art, side, db[flipKey]) then
-                tex:SetTexCoord(1, 0, 0, 1)
+    -- Sin nada bajo el raton ensena lo que esta puesto; si no, como quedaria
+    local function Preview()
+        local db, item = ns:GetDB(), view.hover
+        local left, right = ns:GetArt("left"), ns:GetArt("right")
+        local current = left.preset == right.preset and left == left.preset.left and right == right.preset.right and left.preset or nil
+        local newLeft, newRight = left, right
+        if item then
+            if view.pick == "set" then
+                newLeft, newRight = item.left, item.right
+            elseif view.pick == "left" then
+                newLeft = item
             else
-                tex:SetTexCoord(0, 1, 0, 1)
+                newRight = item
             end
-            SetSelectedLook(tile, db.mode == "custom" and db[dbKey] == art.id)
-        end)
-    end
-
-    AddRefresh(function()
-        local db = ns:GetDB()
-        local art = ns.ARTWORK_BY_ID[db[dbKey]] or ns.ARTWORKS[side == "left" and 1 or 2]
-        selectedLabel:SetText(art.shortName)
-    end)
-end
-
-local function PopulateOptionsContent(container, isStandalone)
-    local topY = isStandalone and -34 or -12
-
-    local subtitle = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    subtitle:SetPoint("TOPLEFT", container, "TOPLEFT", 18, topY)
-    subtitle:SetText(#ns.PRESETS .. " sets (" .. #ns.ARTWORKS .. " adornos combinables) en " .. #ns.CATEGORIES
-        .. " estilos  |cFF888888(v" .. ns.VERSION .. ")|r")
-
-    CreateCategoryTabs(container, 18, topY - 18, 584)
-
-    -- Seccion 1: Sets rapidos de la categoria elegida
-    local setsTitleY = topY - 50
-    CreateSectionTitle(container, "1. Sets rápidos", 18, setsTitleY)
-    CreatePager(container, 602, setsTitleY)
-    for slot = 1, PAGE_SETS do
-        CreatePresetCard(container, slot, 18, setsTitleY - 16)
-    end
-
-    -- Seccion 2: Combinacion libre con los disenos de la misma pagina
-    local mixTitleY = setsTitleY - 234
-    CreateSectionTitle(container, "2. Combinación libre (cada lado puede ser de una categoría distinta)", 18, mixTitleY)
-
-    CreateSideArtworkPicker(container, "Izquierda:", "left", 18, mixTitleY - 16)
-    CreateSideArtworkPicker(container, "Derecha:", "right", 324, mixTitleY - 16)
-
-    local modeY = mixTitleY - 142
-    local mirrorBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    mirrorBtn:SetSize(165, 22)
-    mirrorBtn:SetPoint("TOPLEFT", container, "TOPLEFT", 18, modeY)
-    mirrorBtn:SetText("Igualar ambos (Izq.)")
-    mirrorBtn:SetScript("OnClick", function()
-        local db = ns:GetDB()
-        ns:SelectArtwork("both", db.leftArt)
-    end)
-
-    local defaultBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    defaultBtn:SetSize(155, 22)
-    defaultBtn:SetPoint("LEFT", mirrorBtn, "RIGHT", 8, 0)
-    defaultBtn:SetText("Por defecto (Blizzard)")
-    defaultBtn:SetScript("OnClick", function()
-        ns:SelectPreset("default")
-    end)
-
-    local hideBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    hideBtn:SetSize(125, 22)
-    hideBtn:SetPoint("LEFT", defaultBtn, "RIGHT", 8, 0)
-    hideBtn:SetText("Ocultar ambos")
-    hideBtn:SetScript("OnClick", function()
-        ns:SelectPreset("hidden")
-    end)
-
-    local statusText = container:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    statusText:SetPoint("LEFT", hideBtn, "RIGHT", 10, 0)
-    AddRefresh(function()
-        local db = ns:GetDB()
-        if db.mode == "default" then
-            statusText:SetText("|cFFAAAAB0Blizzard|r")
-        elseif db.mode == "hidden" then
-            statusText:SetText("|cFFFF7777Ocultos|r")
-        else
-            statusText:SetText("|cFF66DD66Activos|r")
         end
-    end)
 
-    -- Seccion 3: Escala, posicion y opacidad
-    local slidersTitleY = modeY - 32
-    CreateSectionTitle(container, "3. Escala, posición y opacidad", 18, slidersTitleY)
+        local isNew = newLeft ~= left or newRight ~= right
+        local preset = isNew and view.pick == "set" and item or not isNew and current or nil
+        if isNew then
+            status:SetText(L.PREVIEW)
+            UI.Color(status, "teal")
+        else
+            status:SetText(db.mode == "custom" and L.NOW or L.SHOW_TITLE .. ": " .. (db.mode == "default" and L.SHOW_BLIZZARD or L.SHOW_NONE))
+            UI.Color(status, db.mode == "custom" and "gold" or "gray")
+        end
+        title:SetText(preset and preset.name or L.MIXED)
+        desc:SetText(preset and preset.desc or "")
 
-    local prefix = isStandalone and "PeixeOptWin_" or "PeixeOptBlizz_"
-    local row1Y = slidersTitleY - 16
-    local row2Y = row1Y - 46
-
-    CreateStyledSlider(
-        container, prefix .. "Scale", "Escala", 0.40, 2.00, 0.05,
-        function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end,
-        function() return ns:GetDB().scale end,
-        function(v) ns:GetDB().scale = v end,
-        18, row1Y, 270
-    )
-
-    CreateStyledSlider(
-        container, prefix .. "Alpha", "Opacidad", 0.10, 1.00, 0.05,
-        function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end,
-        function() return ns:GetDB().alpha end,
-        function(v) ns:GetDB().alpha = v end,
-        330, row1Y, 270
-    )
-
-    CreateStyledSlider(
-        container, prefix .. "OffsetX", "Separación horizontal (X)", -100, 100, 1,
-        function(v) return string.format("%d px", v) end,
-        function() return ns:GetDB().offsetX end,
-        function(v) ns:GetDB().offsetX = v end,
-        18, row2Y, 270
-    )
-
-    CreateStyledSlider(
-        container, prefix .. "OffsetY", "Altura vertical (Y)", -100, 100, 1,
-        function(v) return string.format("%d px", v) end,
-        function() return ns:GetDB().offsetY end,
-        function(v) ns:GetDB().offsetY = v end,
-        330, row2Y, 270
-    )
-
-    -- Seccion 4: Opciones adicionales
-    local checkTitleY = row2Y - 48
-    CreateSectionTitle(container, "4. Opciones adicionales", 18, checkTitleY)
-
-    CreateStyledCheckbox(
-        container, "Voltear adorno izquierdo",
-        function() return ns:GetDB().flipLeft end,
-        function(v) ns:GetDB().flipLeft = v end,
-        16, checkTitleY - 16
-    )
-
-    CreateStyledCheckbox(
-        container, "Voltear adorno derecho",
-        function() return ns:GetDB().flipRight end,
-        function(v) ns:GetDB().flipRight = v end,
-        214, checkTitleY - 16
-    )
-
-    CreateStyledCheckbox(
-        container, "Movimiento suave (si el diseño lo tiene)",
-        function() return ns:GetDB().animate end,
-        function(v) ns:GetDB().animate = v end,
-        396, checkTitleY - 16
-    )
-
-    CreateStyledCheckbox(
-        container, "Mostrar si arte de barra está oculto (Modo Edición)",
-        function() return ns:GetDB().forceShow end,
-        function(v) ns:GetDB().forceShow = v end,
-        16, checkTitleY - 38
-    )
-
-    CreateStyledCheckbox(
-        container, "Guardar configuración solo para este personaje",
-        function() return ns:IsPerChar() end,
-        function(v) ns:SetPerChar(v) end,
-        328, checkTitleY - 38
-    )
-
-    local resetBtn = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    resetBtn:SetSize(165, 24)
-    resetBtn:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -18, 12)
-    resetBtn:SetText("Restablecer valores")
-    resetBtn:SetScript("OnClick", function()
-        ns:ResetProfile()
-        ns:RefreshOptionsUI()
-        ns:Print("Valores restablecidos.")
-    end)
-
-    local tip = container:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    tip:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 18, 17)
-    tip:SetText("Comandos: /peixe  |  /peixe 1.." .. #ns.PRESETS .. "  |  /peixe izq/der/ambos 1.." .. #ns.ARTWORKS)
+        for side, art in pairs({ left = newLeft, right = newRight }) do
+            local _, _, _, flip = ns:GetFit(side, art.id)
+            ns.Effects:Show(figures[side], figures[side].tex, art, ns:ShouldFlip(art, side, flip), FIGURE, db.animate)
+            names[side]:SetText(art.name)
+        end
+    end
+    UI.OnRefresh(Preview)
+    return Preview
 end
 
-local function CreateStandaloneWindow()
-    if optionsWindow then return optionsWindow end
+--------------------------------------------------------------------------------
+-- Ajustes
+--------------------------------------------------------------------------------
+local function CreateSettings(parent)
+    local x, w = RIGHT_X, RIGHT_W
 
+    UI.Text(parent, "GameFontNormal", x, -426, L.SHOW_TITLE, "gold")
+    UI.Choice(parent, x + 100, -420, w - 100, 26, {
+        { "custom", L.SHOW_MINE }, { "default", L.SHOW_BLIZZARD }, { "hidden", L.SHOW_NONE },
+    }, function() return ns:GetDB().mode end, function(mode) ns:SetMode(mode) end)
+
+    UI.Text(parent, "GameFontNormal", x, -466, L.FIT_TITLE, "gold")
+    UI.Choice(parent, x + w - 246, -461, 246, 24, {
+        { "both", L.FIT_BOTH, L.FIT_TIP }, { "left", L.FIT_LEFT, L.FIT_TIP }, { "right", L.FIT_RIGHT, L.FIT_TIP },
+    }, function() return view.fitTarget end, function(target)
+        view.fitTarget = target
+        ns:RefreshPanel()
+    end)
+
+    local function BaseSide()
+        return view.fitTarget == "right" and "right" or "left"
+    end
+    local function Percent(value) return string.format("%d%%", math.floor(value * 100 + 0.5)) end
+    local function Pixels(value) return string.format("%d px", value) end
+
+    local rows = {
+        { key = "scale", index = 1, label = L.SCALE, step = 0.01, format = Percent, min = 0.40, max = 2.50 },
+        { key = "x", index = 2, label = L.OFFSET_X, step = 1, format = Pixels, min = -150, max = 250 },
+        { key = "y", index = 3, label = L.OFFSET_Y, step = 1, format = Pixels, min = -150, max = 250 },
+    }
+    for i, row in ipairs(rows) do
+        UI.Slider(parent, x, -494 - (i - 1) * 29, w, {
+            label = row.label, tip = L.FIT_TIP, step = row.step, format = row.format, min = row.min, max = row.max,
+            get = function() return (select(row.index, ns:GetFit(BaseSide()))) end,
+            set = function(value) ns:SetFit(view.fitTarget, row.key, value, BaseSide()) end,
+        })
+    end
+    UI.Slider(parent, x, -581, w, {
+        label = L.ALPHA, tip = L.ALPHA_TIP, step = 0.01, format = Percent, min = 0.10, max = 1.00,
+        get = function() return ns:GetDB().alpha end,
+        set = function(value) ns:SetAlphaValue(value) end,
+    })
+
+    local third = (w - 12) / 3
+    local actions = {
+        { L.MOVE, L.MOVE_TIP, function() ns:StartMoving() end },
+        { L.FIT_RESET, L.FIT_RESET_TIP, function() ns:ResetFit(view.fitTarget) end },
+        { L.FIT_ALL, L.FIT_ALL_TIP, function() ns:UseFitForAll(BaseSide()) ns:Print(L.FIT_ALL_DONE) end },
+    }
+    for i, action in ipairs(actions) do
+        local button = UI.Button(parent, third, 28, action[1], action[3])
+        button:SetPoint("TOPLEFT", parent, "TOPLEFT", x + (i - 1) * (third + 6), -616)
+        UI.Tip(button, action[1], action[2])
+    end
+
+    UI.Text(parent, "GameFontNormal", x, -664, L.OPTIONS_TITLE, "gold")
+    UI.Checkbox(parent, x - 3, -682, L.OPT_MOTION, L.OPT_MOTION_TIP,
+        function() return ns:GetDB().animate end, function(value) ns:SetAnimate(value) end)
+    UI.Checkbox(parent, x - 3, -708, L.OPT_MINIMAP, L.OPT_MINIMAP_TIP,
+        function() return not PeixeEndCapsDB.minimap.hide end, function(value) ns:SetMinimapShown(value) end)
+    UI.Checkbox(parent, x - 3, -734, L.OPT_CHAR, L.OPT_CHAR_TIP,
+        function() return ns:IsPerChar() end, function(value) ns:SetPerChar(value) end)
+end
+
+--------------------------------------------------------------------------------
+-- Ventana
+--------------------------------------------------------------------------------
+-- Ocupa casi toda la pantalla, sea cual sea la escala de la interfaz
+local function FitToScreen(frame)
+    local scale = math.min(UIParent:GetWidth() * 0.96 / WIDTH, UIParent:GetHeight() * 0.95 / HEIGHT)
+    frame:SetScale(math.max(0.5, math.min(1.8, scale)))
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+end
+
+local function CreateWindow()
     local f = CreateFrame("Frame", "PeixeEndCapsOptionsWindow", UIParent)
-    f:SetSize(620, 710)
-    f:SetPoint("CENTER")
+    f:SetSize(WIDTH, HEIGHT)
     f:SetFrameStrata("DIALOG")
+    f:SetToplevel(true)
     f:SetMovable(true)
     f:EnableMouse(true)
     f:SetClampedToScreen(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    ApplyDarkBackdrop(f, 0.78, 0.62, 0.30, 0.96)
-
-    if UISpecialFrames then
-        table.insert(UISpecialFrames, "PeixeEndCapsOptionsWindow")
-    end
-
-    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", f, "TOPLEFT", 18, -12)
-    title:SetText("|cFFD4A857Peixe|r|cFFC8D0D8EndCaps|r")
-
-    local closeBtn = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    closeBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, -4)
-
-    PopulateOptionsContent(f, true)
-
-    f:SetScript("OnShow", function()
-        ViewCurrentArt()
-        ns:RefreshOptionsUI()
-    end)
-
+    UI.Backdrop(f, "window")
     f:Hide()
-    optionsWindow = f
+    tinsert(UISpecialFrames, "PeixeEndCapsOptionsWindow")   -- Escape la cierra
+
+    local icon = f:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(30, 30)
+    icon:SetPoint("TOPLEFT", f, "TOPLEFT", 20, -11)
+    icon:SetTexture(ns.TEX_PATH .. "icon.tga")
+    UI.Text(f, "GameFontNormalLarge", 58, -18, "|cFFE3B861Peixe|r|cFFC8D0D8EndCaps|r  |cFF70747C" .. ns.VERSION .. "|r")
+    UI.Text(f, "GameFontHighlightSmall", RIGHT_X - 200, -21, L.PREVIEW_HINT, "gray", RIGHT_W + 160, "RIGHT")
+    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -8)
+
+    CreateTabs(f)
+    UI.Choice(f, LEFT_X, -94, 372, 26, {
+        { "set", L.PICK_SET, L.PICK_SET_TIP }, { "left", L.PICK_LEFT, L.PICK_LEFT_TIP }, { "right", L.PICK_RIGHT, L.PICK_RIGHT_TIP },
+    }, function() return view.pick end, SetPick)
+    local desc = UI.Text(f, "GameFontHighlightSmall", LEFT_X + 384, -101, "", "gray", LEFT_W - 384, "RIGHT")
+    UI.OnRefresh(function() desc:SetText(view.tab.desc) end)
+
+    CreateCharacterRow(f)
+    local gallery = CreateGallery(f)
+    gallery.preview = CreateStage(f)
+    CreateSettings(f)
+
+    f:SetScript("OnShow", function(self)
+        FitToScreen(self)
+        ViewCurrent()
+        ns:RefreshPanel()
+    end)
+    f:SetScript("OnHide", UI.HideTip)
     return f
 end
 
-local function RegisterBlizzardSettings()
-    if blizzPanel then return end
+function ns:RefreshPanel()
+    if window and window:IsShown() then UI.Refresh() end
+end
 
-    blizzPanel = CreateFrame("Frame", "PeixeEndCapsBlizzOptionsPanel", UIParent)
-    blizzPanel.name = "PeixeEndCaps"
+function ns:ShowPanel()
+    ns:StopMoving()
+    window = window or CreateWindow()
+    window:Show()
+end
 
-    local header = blizzPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    header:SetPoint("TOPLEFT", blizzPanel, "TOPLEFT", 18, -12)
-    header:SetText("|cFFD4A857Peixe|r|cFFC8D0D8EndCaps|r")
+-- Cierra el panel; devuelve si estaba abierto
+function ns:HidePanel()
+    if not (window and window:IsShown()) then return false end
+    window:Hide()
+    return true
+end
 
-    local subHolder = CreateFrame("Frame", nil, blizzPanel)
-    subHolder:SetPoint("TOPLEFT", blizzPanel, "TOPLEFT", 0, -24)
-    subHolder:SetSize(620, 688)
+function ns:TogglePanel()
+    if not ns:HidePanel() then ns:ShowPanel() end
+end
 
-    PopulateOptionsContent(subHolder, false)
-
-    blizzPanel:SetScript("OnShow", function(self)
-        -- El hueco de la ventana de Opciones es mas bajo que el panel: se encoge lo justo para que quepa entero
-        local w, h = self:GetWidth() or 0, (self:GetHeight() or 0) - 24
-        if w > 100 and h > 100 then
-            subHolder:SetScale(math.min(1, w / 620, h / 688))
+-- Esc > Opciones > AddOns: solo una entrada que lleva al panel
+function ns:InitOptions()
+    local page = CreateFrame("Frame", "PeixeEndCapsBlizzOptionsPanel", UIParent)
+    page.name = "PeixeEndCaps"
+    page:Hide()
+    UI.Text(page, "GameFontNormalLarge", 18, -18, "|cFFE3B861Peixe|r|cFFC8D0D8EndCaps|r  |cFF70747C" .. ns.VERSION .. "|r")
+    UI.Text(page, "GameFontHighlight", 18, -48, L.BLIZZ_TEXT, "white", 560)
+    local open = UI.Button(page, 180, 30, L.BLIZZ_OPEN, function()
+        if SettingsPanel and SettingsPanel:IsShown() and not InCombatLockdown() then
+            HideUIPanel(SettingsPanel)
         end
-        ViewCurrentArt()
-        ns:RefreshOptionsUI()
+        ns:ShowPanel()
     end)
+    open:SetPoint("TOPLEFT", page, "TOPLEFT", 18, -92)
 
     if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(blizzPanel, "PeixeEndCaps")
-        category.ID = "PeixeEndCaps"
+        local category = Settings.RegisterCanvasLayoutCategory(page, "PeixeEndCaps")
         Settings.RegisterAddOnCategory(category)
-        ns.settingsCategory = category
     elseif InterfaceOptions_AddCategory then
-        InterfaceOptions_AddCategory(blizzPanel)
-    end
-end
-
-function ns:InitOptions()
-    ViewCurrentArt()
-    CreateStandaloneWindow()
-    RegisterBlizzardSettings()
-end
-
-function ns:ToggleOptionsWindow()
-    local win = CreateStandaloneWindow()
-    if win:IsShown() then
-        win:Hide()
-    else
-        win:Show()
+        InterfaceOptions_AddCategory(page)
     end
 end

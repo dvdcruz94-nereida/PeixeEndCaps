@@ -8,57 +8,54 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v1.5.1) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los adornos laterales clásicos (grifos/wyverns) de la barra de acción primaria por **20 sets (40 ilustraciones)** repartidos en **5 categorías de estilo**.
+**PeixeEndCaps** (v2.0.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 - **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
 
-### Archivos
+### Archivos (en el orden del `.toc`)
 
 | Archivo | Qué contiene |
 |---|---|
-| `Sets.lua` | **El registro de diseños.** Categorías y sets. Para añadir un diseño solo se toca este archivo. |
+| `Locales.lua` | Todos los textos de la interfaz, en español e inglés. |
+| `Sets.lua` | **Diseños genéricos**: categorías y sets. |
+| `Personal.lua` | **Diseños personalizados**: personajes y sus sets. |
 | `Effects.lua` | Motor de movimiento suave (luces, chispas, gotas, piezas que flotan, neón). |
-| `Core.lua` | Detección de la barra, colocación, configuración guardada y comandos `/peixe`. |
-| `Options.lua` | Panel con una pestaña por categoría, más la entrada en Esc → Opciones → AddOns. |
-| `Textures/` | `setN_left.tga` y `setN_right.tga` (512×512) más las capas de efectos (`_fx1`, `_off`, `_p1`…). |
+| `Core.lua` | Registro, configuración guardada, colocación en la barra y comandos `/peixe`. |
+| `Widgets.lua` | Piezas del panel: botones, casillas, deslizadores y textos. |
+| `Mover.lua` | Modo de arrastrar las figuras con el ratón. |
+| `Minimap.lua` | Botón del minimapa y menú de addons. |
+| `Options.lua` | El panel: pestañas, galería, vista previa y ajustes. |
+| `Textures/` | `setN_left.tga` y `setN_right.tga` (512×512), capas de efectos (`_fx1`, `_off`, `_p1`…), `icon.tga` y `ui_stage.tga`. |
 
-### Categorías y sets
-
-| Categoría (`id`) | Sets |
-|---|---|
-| Clásicos (`clasicos`) | 1–11: Murlocs Escudo, Murlocs Furia, Murlocs Guerra, Tauren, Orco, Troll, No-Muertos, Horda, Dragones Murloc, Ogros, Lobos |
-| Fantasía (`fantasia`) | 12 Luz y Sombra · 13 Los dos loas |
-| Píxel art (`pixel`) | 14 Antes y después |
-| Realistas (`realistas`) | 15 OOM (neón) · 16 El gran robo del maná (plastilina) |
-| Artísticos (`artisticos`) | 17 El santo troll (vidriera) · 18 La gran ola de maná (estampa japonesa) · 19 Torneo de caracoles (códice medieval) · 20 Teatro de sombras (marionetas) |
-
-### Funcionalidades del addon
-- **Combinación libre 40×40:** cualquier diseño en la izquierda o en la derecha, aunque sean de categorías distintas.
-- **Espejado automático (`ns:ShouldFlipArtwork`):** al poner un diseño nativo izquierdo en la derecha (o viceversa), se espeja para mirar hacia afuera y pegarse a la barra. Los diseños con texto llevan `mirror = false` (si no, «OOM» se lee «MOO»).
-- **Movimiento suave**, con casilla en el panel y `/peixe movimiento`.
-- **Panel (`/peixe`)**: una pestaña por categoría. Las tarjetas y miniaturas cambian de tamaño según cuántos sets haya, y con más de 12 en una categoría salen flechas de página. No hay que recolocar nada al añadir sets.
-- **Los diseños no llevan comando con nombre**, a propósito: se eligen en el panel. Para macros queda el número (`/peixe 18`, `/peixe izq 23`), que sale solo del orden de `ns.SETS`.
+### Cómo funciona
+- **Pestañas:** una por categoría de `Sets.lua` que tenga algún set (las vacías no se ven y aparecen solas con el primero) y, al final, **Personalizados**, donde se elige el personaje.
+- **Galería:** reparte el hueco sola; cuantos menos diseños, más grandes. Si no caben, sale una barra para desplazarse. No hay que recolocar nada al añadir sets.
+- **Vista previa:** pasar el ratón enseña el diseño en grande y animado; el clic lo pone.
+- **Ajuste por figura:** cada figura guarda su tamaño, separación, altura y volteo (`fits`). Las que no se han tocado usan `general`.
+- **Espejado automático (`ns:ShouldFlip`):** una figura nativa de un lado se espeja al ponerla en el otro. Las que llevan texto usan `mirror = false` (si no, «OOM» se lee «MOO»).
+- **Los diseños no llevan comando con nombre**, a propósito: se eligen en el panel. Para macros queda el número, que sale solo del orden: `/peixe 7` (genérico) y `/peixe p3` (personalizado).
 
 ---
 
 ## 2. Detalles técnicos clave (¡no romper!)
 
-1. **Detección multi-versión (`Core.lua` -> `ns:DetectBlizzEndCaps`):** soporta `MainActionBar.EndCaps`, `MainMenuBar.EndCaps`, `MainMenuBarArtFrame` y `MainMenuBarLeftEndCap`/`RightEndCap`, con respaldo a `ActionButton1`/`ActionButton12`.
-2. **Cero taint en combate:** nunca llamar a `:Hide()` en frames/regiones protegidas de Blizzard; usar `:SetAlpha(0)` + `hooksecurefunc` con la bandera `isAdjustingBlizz`. El movimiento solo toca texturas propias.
-3. **Sin `OptionsSliderTemplate`:** eliminada en clientes modernos (11.x / 12.x / Forever). `CreateStyledSlider` en `Options.lua` construye sliders planos propios.
-4. **`.gitattributes` y `.pkgmeta`:** los `.tga` están marcados como `binary` para que `core.autocrlf` nunca los corrompa; `.pkgmeta` excluye `ANTIGRAVITY_HANDOFF.md` y archivos de Git al empaquetar para CurseForge.
-5. **El orden de `ns.SETS` es el número del jugador** (`/peixe 12`, `/peixe izq 23`). Los sets nuevos van **siempre al final de la lista**, sea cual sea su categoría. El `id` y el `file` de un set publicado no se cambian nunca: se guardan en la configuración de cada jugador.
-6. **Orden de carga en el `.toc`:** `Sets.lua`, `Effects.lua`, `Core.lua`, `Options.lua`.
+1. **Detección multi-versión (`ns:DetectBlizzEndCaps`):** soporta `MainActionBar.EndCaps`, `MainMenuBar.EndCaps`, `MainMenuBarArtFrame` y `MainMenuBarLeftEndCap`/`RightEndCap`. Si el arte de la barra está oculto en Modo Edición, las figuras se anclan a `ActionButton1`/`ActionButton12`.
+2. **Cero taint en combate:** nunca llamar a `:Hide()` en frames/regiones de Blizzard; usar `:SetAlpha(0)` + `hooksecurefunc` con la bandera `isAdjustingBlizz`. Todo lo demás toca solo marcos propios. Mover con el ratón se cierra solo al entrar en combate.
+3. **Sin `OptionsSliderTemplate`:** eliminada en clientes modernos. `UI.Slider` construye los suyos.
+4. **`.gitattributes` y `.pkgmeta`:** los `.tga` están marcados como `binary`; `.pkgmeta` excluye `ANTIGRAVITY_HANDOFF.md` y los archivos de Git al empaquetar.
+5. **El orden de `ns.SETS` y de `ns.PERSONAL_SETS` es el número del jugador.** Los sets nuevos van **siempre al final de su lista**. El `id` y el `file` de un set publicado no se cambian nunca: se guardan en la configuración de cada jugador.
+6. **Configuración antigua:** `PrepareProfile` convierte la de las versiones 1.x sin mover las figuras de nadie. Si cambias lo que se guarda, conviértelo ahí también.
+7. **Textos:** todo lo que ve el jugador va en `Locales.lua`, o como `{ es = "...", en = "..." }` en los sets. Nada de textos sueltos en el código.
 
 ---
 
-## 3. Cómo añadir un set nuevo
+## 3. Cómo añadir diseños
 
 ### A) Reglas de estilo (para los prompts de generación)
-- **Todas las categorías:** dos figuras a juego, la izquierda mirando a la izquierda y la derecha a la derecha; base inferior plana y horizontal, que llegue hasta el lado de la barra; **sin** marcos ni columnas laterales; silueta grande y clara, porque en el juego se ve a unos 150–300 píxeles.
+- **Siempre:** dos figuras a juego, la izquierda mirando a la izquierda y la derecha a la derecha; base inferior plana y horizontal, que llegue hasta el lado de la barra; **sin** marcos ni columnas laterales; silueta grande y clara, porque en el juego se ve a unos 150–300 píxeles.
 - **Clásicos:** paleta estrictamente **pewter-silver + antiqued bronze** (sin colores vivos ni piel verde/azul).
-- **Resto de categorías:** color libre, con un estilo artístico claro y reconocible.
+- **Resto de categorías y personalizados:** color libre, con un estilo artístico claro y reconocible.
 - **Fondo de chroma completamente plano**, sin degradados, sombras ni resplandores: verde `#00FF00` por defecto, o magenta `#FF00FF` si el dibujo lleva verdes.
 
 ### B) Conversión a `.tga` (512×512, 32-bit BGRA sin comprimir)
@@ -68,21 +65,29 @@
 - Píxeles transparentes con el color del borde vecino (o `(22, 20, 18)` en los clásicos) para que no salgan halos.
 - Las capas de efectos pueden ser más pequeñas (256×256), siempre potencia de 2.
 
-### C) Registro
-1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga`.
-2. Añade una entrada **al final** de `ns.SETS` en `Sets.lua`:
+### C) Un set genérico
+1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga` (el siguiente número libre es el **21**).
+2. Añade una entrada **al final** de `ns.SETS`, en `Sets.lua`:
    ```lua
    {
        id = "miset", category = "fantasia",
-       name = "Mi set", desc = "Qué se ve a la izquierda + qué se ve a la derecha",
-       left  = { file = "set21_left",  short = "Nombre corto", name = "Nombre largo" },
-       right = { file = "set21_right", short = "Nombre corto", name = "Nombre largo" },
+       name = { es = "Mi set", en = "My set" },
+       desc = { es = "Qué se ve a la izquierda + a la derecha", en = "What is on the left + on the right" },
+       left  = { file = "set21_left", name = { es = "Quién: qué lleva", en = "Who: what it carries" } },
+       right = { file = "set21_right", name = { es = "Quién: qué lleva", en = "Who: what it carries" } },
    },
    ```
-   Las pestañas, tarjetas, miniaturas y números salen solos.
-3. **Categoría nueva:** una línea más en `ns.CATEGORIES`. Las pestañas se reparten el ancho.
-4. **Movimiento (opcional):** lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets 12–20 sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
-5. Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`: se publica sola (ver el apartado 4).
+3. **Categoría nueva:** una línea más en `ns.CATEGORIES`.
+
+### D) Un set personalizado
+1. Si el personaje es nuevo, añade una línea en `ns.CHARACTERS`, en `Personal.lua`: `{ id = "fulano", name = "Fulano" },`
+2. Añade el set **al final** de `ns.PERSONAL_SETS`, igual que uno genérico pero con `character = "fulano", style = "fantasia"` en lugar de `category`. El `style` es una categoría de `Sets.lua` y sale como etiqueta en la tarjeta.
+
+### E) Movimiento (opcional)
+Lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets de `Personal.lua` sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
+
+### F) Publicar
+Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`: se publica sola (ver el apartado 4).
 
 ---
 
