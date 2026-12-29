@@ -12,7 +12,7 @@ end
 local TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "1.5.0"
+ns.VERSION = "1.5.1"
 ns.TEX_PATH = TEX_PATH
 
 -- Los disenos se definen en Sets.lua. Aqui solo se preparan las listas que usan el panel y los comandos:
@@ -21,8 +21,6 @@ ns.TEX_PATH = TEX_PATH
 ns.ARTWORKS, ns.ARTWORK_BY_ID = {}, {}
 ns.PRESETS, ns.PRESET_BY_ID = {}, {}
 ns.CATEGORY_BY_ID = {}
-
-local SLASH_ALIASES = {}
 
 for _, category in ipairs(ns.CATEGORIES) do
     category.presets = {}
@@ -62,11 +60,6 @@ for index, set in ipairs(ns.SETS) do
     ns.PRESETS[index] = preset
     ns.PRESET_BY_ID[preset.id] = preset
     table.insert(preset.category.presets, preset)
-
-    SLASH_ALIASES[set.id] = set.id
-    for _, alias in ipairs(set.aliases or {}) do
-        SLASH_ALIASES[alias] = set.id
-    end
 end
 
 ns.DEFAULTS = {
@@ -429,10 +422,6 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
         local preset = ns.PRESETS[numCmd]
         ns:SelectPreset(preset.id)
         ns:Print("Diseño aplicado: " .. preset.name .. ".")
-    elseif SLASH_ALIASES[cmd] and ns.PRESET_BY_ID[SLASH_ALIASES[cmd]] then
-        local preset = ns.PRESET_BY_ID[SLASH_ALIASES[cmd]]
-        ns:SelectPreset(preset.id)
-        ns:Print("Diseño aplicado: " .. preset.name .. ".")
     elseif cmd == "izq" or cmd == "left" or cmd == "der" or cmd == "right" or cmd == "ambos" or cmd == "both" then
         local idx = tonumber(arg)
         local art = idx and ns.ARTWORKS[idx] or ns.ARTWORK_BY_ID[arg]
@@ -469,9 +458,10 @@ SlashCmdList["PEIXEENDCAPS"] = function(rawMsg)
             .. " | Shown=" .. tostring(container and container:IsShown() or false))
     else
         ns:Print("Comandos disponibles:")
-        ns:Print("  /peixe  - Abre el panel de configuración")
-        ns:Print("  /peixe 1.." .. #ns.PRESETS .. " (o por nombre: troll, horda, luz, loas, pixel, neon, plastilina, vidriera...)")
-        ns:Print("  /peixe izq <1-" .. #ns.ARTWORKS .. "> | der <1-" .. #ns.ARTWORKS .. "> | ambos <1-" .. #ns.ARTWORKS .. ">")
+        ns:Print("  /peixe  - Abre el panel, donde se elige todo")
         ns:Print("  /peixe default | ocultar | reset | movimiento")
+        ns:Print("Para macros, con el número que muestra el panel:")
+        ns:Print("  /peixe <1-" .. #ns.PRESETS .. ">  - Pone un set completo")
+        ns:Print("  /peixe izq | der | ambos <1-" .. #ns.ARTWORKS .. ">  - Pone una sola figura")
     end
 end

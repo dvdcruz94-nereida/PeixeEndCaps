@@ -48,15 +48,21 @@ Los sets del 12 al 20 están vivos: laten luces, suben chispas y burbujas, cae u
    ```
 2. **Reinicia el juego por completo.** Con `/reload` no basta cuando una versión trae imágenes nuevas.
 
-## Uso y comandos
+## Uso
 
-- `/peixe` (o `/pec` o `/peixeendcaps`) — Abre el panel de configuración visual (también en **Esc → Opciones → AddOns → PeixeEndCaps**).
-- `/peixe 1..20` (o `escudo`, `furia`, `guerra`, `tauren`, `orco`, `troll`, `nomuerto`, `horda`, `dragon`, `ogro`, `lobos`, `luz`, `loas`, `pixel`, `neon`, `plastilina`, `vidriera`, `ola`, `caracoles`, `marionetas`) — Aplica un set predefinido.
-- `/peixe izq <1-40>` — Elige cualquiera de los 40 adornos para la izquierda.
-- `/peixe der <1-40>` — Elige cualquiera de los 40 adornos para la derecha.
-- `/peixe ambos <1-40>` — Coloca el mismo adorno en ambos lados (espejado automáticamente).
+Escribe **`/peixe`** (o `/pec`) para abrir el panel: ahí se elige todo, viendo los dibujos. También está en **Esc → Opciones → AddOns → PeixeEndCaps**.
+
+### Otros comandos
+
 - `/peixe default` — Restaura los adornos originales de Blizzard.
 - `/peixe ocultar` — Oculta los adornos laterales.
 - `/peixe movimiento` — Enciende o apaga el movimiento suave.
-- `/peixe reset` — Restablece la escala, posición y opacidad por defecto.
+- `/peixe reset` — Restablece todos los valores por defecto.
 - `/peixe debug` — Muestra qué marco de barra detectó el addon.
+
+### Para macros
+
+Cada set y cada figura tiene un número, que se ve en el panel al pasar el ratón por encima:
+
+- `/peixe 18` — Pone el set número 18.
+- `/peixe izq 23`, `/peixe der 14` o `/peixe ambos 15` — Pone una sola figura a la izquierda, a la derecha o en los dos lados.

@@ -7,14 +7,13 @@ local ADDON_NAME, ns = ...
       1. Copia las imagenes a Textures\ (setN_left.tga y setN_right.tga).
       2. Anade una entrada AL FINAL de ns.SETS. El orden importa: la posicion es
          el numero que usa el jugador (/peixe N, /peixe izq N).
-    Todo lo demas (pestanas, tarjetas, miniaturas, comandos) sale de aqui.
+    Todo lo demas (pestanas, tarjetas, miniaturas y numeros) sale de aqui.
 
     Campos de un set:
       id        identificador unico, en minusculas y sin espacios (no se cambia nunca)
       category  id de una categoria de ns.CATEGORIES
       name      nombre visible
       desc      texto del tooltip
-      aliases   otras palabras para el comando /peixe (sin acentos)
       left / right:
         file    nombre de la imagen sin ".tga"; tambien es el id del diseno
         short   nombre corto (panel)
@@ -44,13 +43,13 @@ ns.SETS = {
         right = { file = "set1_right", short = "Murloc: Maza y Escudo",   name = "Murloc Guardián: Maza y Escudo Torre" },
     },
     {
-        id = "furia", category = "clasicos", aliases = { "berserker" },
+        id = "furia", category = "clasicos",
         name = "Murlocs Furia", desc = "Mandoble 2M + Doble hacha",
         left  = { file = "set2_left",  short = "Murloc: Mandoble 2M", name = "Murloc Berserker: Mandoble a Dos Manos" },
         right = { file = "set2_right", short = "Murloc: Doble Hacha", name = "Murloc Berserker: Doble Hacha de Furia" },
     },
     {
-        id = "guerra", category = "clasicos", aliases = { "warlord" },
+        id = "guerra", category = "clasicos",
         name = "Murlocs Guerra", desc = "Martillo + Tridente/cuerno",
         left  = { file = "set3_left",  short = "Murloc: Martillo", name = "Murloc Señor de Guerra: Martillo y Corona" },
         right = { file = "set3_right", short = "Murloc: Tridente", name = "Murloc Señor de Guerra: Tridente y Cuerno" },
@@ -62,7 +61,7 @@ ns.SETS = {
         right = { file = "set4_right", short = "Tauren: Hacha y Escudo", name = "Guerrero Tauren: Hacha y Escudo Tribal" },
     },
     {
-        id = "orco", category = "clasicos", aliases = { "orc" },
+        id = "orco", category = "clasicos",
         name = "Guerreros Orco", desc = "Gran hacha + Doble arma furia",
         left  = { file = "set5_left",  short = "Orco: Gran Hacha",       name = "Guerrero Orco: Gran Hacha de Batalla" },
         right = { file = "set5_right", short = "Orco: Furia Doble Arma", name = "Guerrero Orco: Espada y Hacha de Furia" },
@@ -74,31 +73,31 @@ ns.SETS = {
         right = { file = "set6_right", short = "Troll: Doble Hacha",    name = "Guerrero Troll: Berserker Doble Hacha" },
     },
     {
-        id = "nomuerto", category = "clasicos", aliases = { "undead", "forsaken" },
+        id = "nomuerto", category = "clasicos",
         name = "No-Muertos", desc = "Mandoble 2M + Escudo ataúd y hacha",
         left  = { file = "set7_left",  short = "No-Muerto: Mandoble",     name = "Guerrero No-Muerto: Mandoble a Dos Manos" },
         right = { file = "set7_right", short = "No-Muerto: Escudo Ataúd", name = "Guerrero No-Muerto: Escudo Ataúd y Hacha" },
     },
     {
-        id = "horda", category = "clasicos", aliases = { "horde" },
+        id = "horda", category = "clasicos",
         name = "Horda Guerrero", desc = "Emblema Horda con hachas, escudo y yelmo",
         left  = { file = "set8_left",  short = "Horda: Hachas Cruzadas",  name = "Emblema Horda Guerrero: Hachas y Cadenas" },
         right = { file = "set8_right", short = "Horda: Escudo y Espadas", name = "Emblema Horda Guerrero: Escudo, Yelmo y Espadas" },
     },
     {
-        id = "murloc_dragon", category = "clasicos", aliases = { "dragon" },
+        id = "murloc_dragon", category = "clasicos",
         name = "Dragones Murloc", desc = "Dragones clásicos montados por Murlocs Guerreros",
         left  = { file = "set9_left",  short = "Dragón Murloc: Espada", name = "Dragón Clásico con Murloc Jinete (Espada)" },
         right = { file = "set9_right", short = "Dragón Murloc: Hacha",  name = "Dragón Clásico con Murloc Jinete (Hacha y Escudo)" },
     },
     {
-        id = "ogro", category = "clasicos", aliases = { "ogre" },
+        id = "ogro", category = "clasicos",
         name = "Ogros Guerreros", desc = "Ogro con gran maza + Ogro gladiador de dos cabezas",
         left  = { file = "set10_left",  short = "Ogro: Gran Maza 2M", name = "Ogro Guerrero: Señor de Guerra con Maza de Pinchos" },
         right = { file = "set10_right", short = "Ogro Dos Cabezas",   name = "Ogro Guerrero: Gladiador de Dos Cabezas" },
     },
     {
-        id = "lobos", category = "clasicos", aliases = { "lobo", "wolf" },
+        id = "lobos", category = "clasicos",
         name = "Lobos de Guerra", desc = "Bustos acorazados de lobos de guerra en bronce y plata",
         left  = { file = "set11_left",  short = "Lobo: Collar Pinchos",    name = "Lobo de Guerra: Busto Acorazado Encadenado" },
         right = { file = "set11_right", short = "Lobo: Aullido de Guerra", name = "Lobo de Guerra: Busto Rugiente con Barda" },
@@ -106,7 +105,7 @@ ns.SETS = {
 
     ---------------------------------------------------------------- Fantasia
     {
-        id = "luzysombra", category = "fantasia", aliases = { "luz", "sombra", "sacerdote" },
+        id = "luzysombra", category = "fantasia",
         name = "Luz y Sombra", desc = "Las dos caras de un sacerdote troll: sanador de la Luz + Forma de las Sombras",
         left = {
             file = "set12_left", short = "Sacerdote: Luz", name = "Sacerdote Troll: Sanador de la Luz",
@@ -126,7 +125,7 @@ ns.SETS = {
         },
     },
     {
-        id = "loas", category = "fantasia", aliases = { "loa" },
+        id = "loas", category = "fantasia",
         name = "Los dos loas", desc = "Serpiente emplumada del amanecer + Cuervo murciélago de la noche",
         left = {
             file = "set13_left", short = "Loa del Amanecer", name = "Loa del Amanecer: Serpiente Emplumada",
@@ -146,7 +145,7 @@ ns.SETS = {
 
     ---------------------------------------------------------------- Pixel art
     {
-        id = "antesydespues", category = "pixel", aliases = { "pixel", "antes", "despues" },
+        id = "antesydespues", category = "pixel",
         name = "Antes y después", desc = "Un sanador al empezar el combate + el mismo sanador al terminarlo",
         left = {
             file = "set14_left", base = "set14_left_base", short = "Píxel: Con maná", name = "Sanador Troll: Maná a Tope",
@@ -168,7 +167,7 @@ ns.SETS = {
 
     ---------------------------------------------------------------- Realistas
     {
-        id = "oom", category = "realistas", aliases = { "neon" },
+        id = "oom", category = "realistas",
         name = "OOM", desc = "Letreros de neón de una taberna para sanadores sin maná",
         left = {
             file = "set15_left", short = "Neón: Troll", name = "Letrero de Neón: Troll Agotado",
@@ -188,7 +187,7 @@ ns.SETS = {
         },
     },
     {
-        id = "robomana", category = "realistas", aliases = { "robo", "plastilina" },
+        id = "robomana", category = "realistas",
         name = "El gran robo del maná", desc = "Muñecos de plastilina: troll sediento + murloc ladrón de maná",
         left = {
             file = "set16_left", short = "Plastilina: Troll", name = "Plastilina: Troll y la Última Gota",
@@ -207,7 +206,7 @@ ns.SETS = {
 
     ---------------------------------------------------------------- Artisticos
     {
-        id = "santotroll", category = "artisticos", aliases = { "santo", "vidriera" },
+        id = "santotroll", category = "artisticos",
         name = "El santo troll", desc = "Vidrieras góticas: santo de la Luz + santo de las Sombras",
         left = {
             file = "set17_left", short = "Vidriera: Luz", name = "Vidriera: Santo de la Luz",
@@ -224,7 +223,7 @@ ns.SETS = {
         },
     },
     {
-        id = "granola", category = "artisticos", aliases = { "ola", "japon", "surf" },
+        id = "granola", category = "artisticos",
         name = "La gran ola de maná", desc = "Estampa japonesa: troll surfista + carpa con colmillos de troll",
         left = {
             file = "set18_left", short = "Ola: Troll Surfista", name = "Gran Ola de Maná: Troll Surfista",
@@ -246,7 +245,7 @@ ns.SETS = {
         },
     },
     {
-        id = "caracoles", category = "artisticos", aliases = { "caracol", "codice" },
+        id = "caracoles", category = "artisticos",
         name = "Torneo de caracoles", desc = "Códice medieval: santo troll en caracol + murloc caballero en caracol",
         left = {
             file = "set19_left", short = "Códice: Santo Troll", name = "Códice Medieval: Santo Troll en Caracol",
@@ -264,7 +263,7 @@ ns.SETS = {
         },
     },
     {
-        id = "marionetas", category = "artisticos", aliases = { "marioneta", "teatro" },
+        id = "marionetas", category = "artisticos",
         name = "Teatro de sombras", desc = "Marionetas javanesas: marioneta del sol + marioneta del eclipse",
         left = {
             file = "set20_left", short = "Marioneta: Sol", name = "Teatro de Sombras: Marioneta del Sol",
