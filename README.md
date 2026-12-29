@@ -31,6 +31,8 @@ Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los grifos de lo
 
 Con **`/peixe`** (o `/pec`), con el **botón del minimapa** o desde **Esc → Opciones → AddOns**. El botón del minimapa se puede mover arrastrándolo, y ocultar desde el panel.
 
+El panel se mueve arrastrándolo y cambia de tamaño desde su esquina inferior derecha. Recuerda las dos cosas; con doble clic en la esquina vuelve al tamaño de serie.
+
 ### Otros comandos
 
 | Comando | Qué hace |
@@ -60,6 +62,6 @@ Addon for **World of Warcraft: Forever** that replaces the gryphons at the ends 
 - **Put them where you want**: with the sliders or by dragging them on the bar. Each figure remembers its size and position.
 - **Classic** (11 bronze and silver sets) and **Custom** (designs made for a specific character, which anyone can use).
 
-Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Other commands: `/peixe move | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
+Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Drag the panel to move it and its bottom right corner to resize it. Other commands: `/peixe move | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
 
 The addon is in Spanish on Spanish clients and in English on every other one.

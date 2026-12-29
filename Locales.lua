@@ -16,7 +16,7 @@ end
 local TEXT = {
     -- Panel
     TAB_PERSONAL      = { es = "Personalizados", en = "Custom" },
-    TAB_PERSONAL_DESC = { es = "Diseños hechos para un personaje concreto. Los puede usar cualquiera.", en = "Designs made for a specific character. Anyone can use them." },
+    TAB_PERSONAL_DESC = { es = "Hechos para un personaje concreto. Los puede usar cualquiera.", en = "Designs made for a specific character. Anyone can use them." },
     CHARACTER         = { es = "Personaje:", en = "Character:" },
     PICK_SET          = { es = "Set completo", en = "Full set" },
     PICK_LEFT         = { es = "Solo izquierda", en = "Left only" },
@@ -35,6 +35,9 @@ local TEXT = {
     CLICK_SET         = { es = "Clic: poner el set", en = "Click: use this set" },
     CLICK_LEFT        = { es = "Clic: poner a la izquierda", en = "Click: put on the left" },
     CLICK_RIGHT       = { es = "Clic: poner a la derecha", en = "Click: put on the right" },
+
+    RESIZE            = { es = "Cambiar el tamaño", en = "Resize" },
+    RESIZE_TIP        = { es = "Arrastra esta esquina. Doble clic: tamaño y sitio de serie.", en = "Drag this corner. Double-click: default size and place." },
 
     SHOW_TITLE        = { es = "En la barra", en = "On the bar" },
     SHOW_MINE         = { es = "Mis figuras", en = "My figures" },

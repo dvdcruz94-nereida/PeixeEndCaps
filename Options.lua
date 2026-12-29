@@ -454,12 +454,105 @@ end
 --------------------------------------------------------------------------------
 -- Ventana
 --------------------------------------------------------------------------------
--- Ocupa casi toda la pantalla, sea cual sea la escala de la interfaz
-local function FitToScreen(frame)
-    local scale = math.min(UIParent:GetWidth() * 0.96 / WIDTH, UIParent:GetHeight() * 0.95 / HEIGHT)
-    frame:SetScale(math.max(0.5, math.min(1.8, scale)))
-    frame:ClearAllPoints()
-    frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+-- El contenido tiene siempre la misma forma: cambiar el tamano es cambiar la escala.
+-- Se guarda por cuenta: PeixeEndCapsDB.window = { scale, left, top }, en unidades de UIParent.
+local MIN_SCALE, MARGIN = 0.45, 12
+
+local function PlaceWindow(scale, left, top)
+    window:SetScale(scale)
+    window:ClearAllPoints()
+    window:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / scale, top / scale)
+end
+
+-- Tamano de serie: por encima de la barra, para ver las figuras puestas mientras se elige
+local function DefaultPlace()
+    local screenW, screenH = UIParent:GetWidth(), UIParent:GetHeight()
+    local figuresTop = screenH * 0.2
+    for _, figure in pairs(ns.Figures) do
+        if figure:IsShown() and figure:GetTop() then
+            figuresTop = math.max(figuresTop, figure:GetTop() * figure:GetEffectiveScale() / UIParent:GetEffectiveScale())
+        end
+    end
+    figuresTop = math.min(figuresTop, screenH * 0.4)
+    local scale = math.min(screenW * 0.80 / WIDTH, screenH * 0.76 / HEIGHT, (screenH - figuresTop - 2 * MARGIN) / HEIGHT)
+    scale = math.max(MIN_SCALE, scale)
+    -- centrada en el hueco que queda entre las figuras y el borde de arriba
+    local top = figuresTop + (screenH - figuresTop + HEIGHT * scale) / 2
+    return scale, (screenW - WIDTH * scale) / 2, math.min(top, screenH)
+end
+
+local function RestoreWindow()
+    local saved = PeixeEndCapsDB.window
+    if type(saved) ~= "table" or not (saved.scale and saved.left and saved.top) then
+        PlaceWindow(DefaultPlace())
+        return
+    end
+    -- si la pantalla ha cambiado, que siga cabiendo entera
+    local screenW, screenH = UIParent:GetWidth(), UIParent:GetHeight()
+    local scale = math.max(MIN_SCALE, math.min(saved.scale, screenW / WIDTH, screenH / HEIGHT))
+    local left = math.max(0, math.min(saved.left, screenW - WIDTH * scale))
+    local top = math.min(screenH, math.max(saved.top, HEIGHT * scale))
+    PlaceWindow(scale, left, top)
+end
+
+local function SaveWindow()
+    local scale = window:GetScale()
+    PeixeEndCapsDB.window = { scale = scale, left = window:GetLeft() * scale, top = window:GetTop() * scale }
+end
+
+-- Esquina para cambiar el tamano: arrastrar, o doble clic para volver al de serie
+local function CreateGrip(f)
+    local grip = CreateFrame("Button", nil, f)
+    grip:SetSize(26, 26)
+    grip:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -3, 3)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+
+    local drag
+    local function Finish(self)
+        if not drag then return end
+        drag = nil
+        self:SetScript("OnUpdate", nil)
+        SaveWindow()
+    end
+    local function Follow(self)
+        if not IsMouseButtonDown("LeftButton") then
+            Finish(self)
+            return
+        end
+        local cursorX, cursorY = GetCursorPosition()
+        local ui = UIParent:GetEffectiveScale()
+        -- el raton marca la esquina; se proyecta sobre la diagonal para no deformar
+        local w, h = cursorX / ui + drag.dx - drag.left, drag.top - (cursorY / ui + drag.dy)
+        local scale = (w * WIDTH + h * HEIGHT) / (WIDTH * WIDTH + HEIGHT * HEIGHT)
+        local limit = math.min((UIParent:GetWidth() - drag.left) / WIDTH, drag.top / HEIGHT)
+        PlaceWindow(math.max(MIN_SCALE, math.min(limit, scale)), drag.left, drag.top)
+    end
+    grip:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        UI.HideTip()
+        local cursorX, cursorY = GetCursorPosition()
+        local ui, scale = UIParent:GetEffectiveScale(), f:GetScale()
+        local left, top = f:GetLeft() * scale, f:GetTop() * scale
+        drag = {
+            left = left, top = top,
+            dx = left + WIDTH * scale - cursorX / ui,
+            dy = top - HEIGHT * scale - cursorY / ui,
+        }
+        self:SetScript("OnUpdate", Follow)
+    end)
+    grip:SetScript("OnMouseUp", Finish)
+    grip:SetScript("OnDoubleClick", function(self)
+        drag = nil
+        self:SetScript("OnUpdate", nil)
+        PeixeEndCapsDB.window = nil
+        PlaceWindow(DefaultPlace())
+    end)
+    grip:SetScript("OnEnter", function(self)
+        if not drag then UI.ShowTip(self, L.RESIZE, { L.RESIZE_TIP }) end
+    end)
+    grip:SetScript("OnLeave", UI.HideTip)
 end
 
 local function CreateWindow()
@@ -472,7 +565,11 @@ local function CreateWindow()
     f:SetClampedToScreen(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        SaveWindow()
+        RestoreWindow()
+    end)
     UI.Backdrop(f, "window")
     f:Hide()
     tinsert(UISpecialFrames, "PeixeEndCapsOptionsWindow")   -- Escape la cierra
@@ -497,9 +594,10 @@ local function CreateWindow()
     local gallery = CreateGallery(f)
     gallery.preview = CreateStage(f)
     CreateSettings(f)
+    CreateGrip(f)
 
-    f:SetScript("OnShow", function(self)
-        FitToScreen(self)
+    f:SetScript("OnShow", function()
+        RestoreWindow()
         ViewCurrent()
         ns:RefreshPanel()
     end)

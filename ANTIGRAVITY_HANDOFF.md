@@ -8,7 +8,7 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v2.0.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
+**PeixeEndCaps** (v2.1.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 - **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
@@ -31,6 +31,7 @@
 ### Cómo funciona
 - **Pestañas:** una por categoría de `Sets.lua` que tenga algún set (las vacías no se ven y aparecen solas con el primero) y, al final, **Personalizados**, donde se elige el personaje.
 - **Galería:** reparte el hueco sola; cuantos menos diseños, más grandes. Si no caben, sale una barra para desplazarse. No hay que recolocar nada al añadir sets.
+- **Ventana:** el contenido mide siempre 1240×780 y cambiar el tamaño cambia la escala. De serie se coloca por encima de las figuras, para verlas puestas mientras se elige.
 - **Vista previa:** pasar el ratón enseña el diseño en grande y animado; el clic lo pone.
 - **Ajuste por figura:** cada figura guarda su tamaño, separación, altura y volteo (`fits`). Las que no se han tocado usan `general`.
 - **Espejado automático (`ns:ShouldFlip`):** una figura nativa de un lado se espeja al ponerla en el otro. Las que llevan texto usan `mirror = false` (si no, «OOM» se lee «MOO»).
