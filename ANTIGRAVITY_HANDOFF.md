@@ -61,3 +61,18 @@
 - Añadir el set a `ns.PRESETS` y su alias a `SLASH_ALIASES` en `Core.lua`.
 - *(Nota: la cuadrícula de `Options.lua` soporta automáticamente hasta **12 sets / 24 diseños** sin cambiar ningún tamaño; a partir del set 13 habría que añadir paginación o un `ScrollFrame`).*
 - Subir `Version` en `PeixeEndCaps.toc` y `Core.lua`, actualizar `README.md`, hacer commit y `git push`.
+
+---
+
+## 4. Publicación automática en CurseForge (Project ID: `1916328`)
+
+El repositorio está conectado a CurseForge mediante `.github/workflows/release.yml` (`BigWigsMods/packager@v2`), `.pkgmeta` y `## X-Curse-Project-ID: 1916328` en `PeixeEndCaps.toc`.
+
+- Los commits normales a `main` **no** publican nada en CurseForge (para poder probar tranquilos).
+- Para publicar una nueva versión a todos los jugadores:
+  ```powershell
+  git tag v1.3.0
+  git push origin v1.3.0
+  ```
+  *(O crear una Release desde GitHub con el tag `vX.Y.Z`.)*
+- GitHub Actions empaquetará el `.zip` limpio (excluyendo `ANTIGRAVITY_HANDOFF.md` y archivos de Git), lo adjuntará a la Release de GitHub y lo subirá automáticamente a CurseForge usando el secreto `CF_API_KEY`.

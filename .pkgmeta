@@ -1,5 +1,7 @@
 package-as: PeixeEndCaps
 
+enable-nolib-creation: no
+
 ignore:
   - ANTIGRAVITY_HANDOFF.md
   - .gitignore
