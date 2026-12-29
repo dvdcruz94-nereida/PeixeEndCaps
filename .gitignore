@@ -1,0 +1,13 @@
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales y copias de seguridad
+*.bak
+*.tmp
+*.zip
+*.log
+
+# Carpeta de pruebas / scripts temporales locales
+scratch/

@@ -1,0 +1,8 @@
+package-as: PeixeEndCaps
+
+ignore:
+  - ANTIGRAVITY_HANDOFF.md
+  - .gitignore
+  - .gitattributes
+  - .pkgmeta
+  - .github

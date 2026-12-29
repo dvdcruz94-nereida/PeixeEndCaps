@@ -1,0 +1,8 @@
+# Tratar las texturas de WoW estrictamente como binarias (evita corrupcion por CRLF)
+*.tga binary
+*.blp binary
+*.png binary
+*.jpg binary
+*.lua text eol=lf
+*.toc text eol=lf
+*.md text eol=lf

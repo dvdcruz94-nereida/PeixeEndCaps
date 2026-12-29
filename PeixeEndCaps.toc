@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: |cFFD4A857Peixe|r|cFFC0C8D0EndCaps|r
+## Notes: Reemplaza los adornos laterales clasicos de la barra de accion por Guerreros (Murlocs, Tauren y Orcos) en bronce y plata.
+## Author: Peixe
+## Version: 1.2.0
+## SavedVariables: PeixeEndCapsDB
+## SavedVariablesPerCharacter: PeixeEndCapsCharDB
+
+Core.lua
+Options.lua
