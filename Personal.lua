@@ -16,6 +16,7 @@ local ADDON_NAME, ns = ...
 
 ns.CHARACTERS = {
     { id = "nonteno", name = "Nonteño Maná" },
+    { id = "peixe", name = "Peixe" },
 }
 
 ns.PERSONAL_SETS = {
@@ -199,6 +200,85 @@ ns.PERSONAL_SETS = {
                 { kind = "glow", file = "set20_right_fx2", min = 0.00, max = 0.70, period = 5.2 },
                 { kind = "glow", file = "set20_right_fx1", min = 0.10, max = 0.95, period = 1.9 },
                 { kind = "motes", x = 46.5, y = 21, w = 8, rise = 14, n = 5, size = 1.8, period = 3.0, color = { 0.72, 0.42, 1.00 } },
+            },
+        },
+    },
+
+    ---------------------------------------------------------------- Peixe
+    {
+        id = "guardiabastion", character = "peixe", style = "fantasia",
+        name = { es = "Guardia del Bastión", en = "Bastion Guard" },
+        desc = { es = "Pintura épica: escudo creciente con orbe esmeralda + maza espiral con rayos", en = "Epic painting: emerald-orb crescent shield + lightning-charged spiral mace" },
+        left = {
+            file = "set21_left", name = { es = "Peixe: El Bastión", en = "Peixe: The Bastion" },
+            fx = {
+                { kind = "glow", file = "set21_left_fx1", min = 0.10, max = 0.85, period = 3.2 },
+                { kind = "motes", x = 22, y = 58, w = 18, rise = 24, n = 7, size = 2.2, period = 4.0, color = { 0.35, 0.95, 0.62 } },
+            },
+        },
+        right = {
+            file = "set21_right", name = { es = "Peixe: Golpe Espiral", en = "Peixe: Spiral Strike" },
+            fx = {
+                { kind = "glow", file = "set21_right_fx1", min = 0.15, max = 0.95, period = 2.0 },
+                { kind = "motes", x = 68, y = 32, w = 22, rise = 18, n = 8, size = 2.0, period = 3.0, color = { 0.55, 0.92, 1.00 } },
+            },
+        },
+    },
+    {
+        id = "nochedraid", character = "peixe", style = "comic",
+        name = { es = "Noche de Raid", en = "Raid Night" },
+        desc = { es = "Cómic: presumiendo de palo «legendario» + escondido tras el escudo bajo lluvia de flechas", en = "Comic: showing off his 'legendary' stick + hiding behind his shield under a hail of arrows" },
+        left = {
+            file = "set22_left", name = { es = "Peixe: Palo «Legendario»", en = "Peixe: 'Legendary' Stick" },
+            fx = {
+                { kind = "glow", file = "set22_left_fx1", min = 0.10, max = 0.95, period = 2.2 },
+                { kind = "motes", x = 20, y = 26, w = 16, rise = 16, n = 6, size = 2.0, period = 3.2, color = { 1.00, 0.88, 0.35 } },
+            },
+        },
+        right = {
+            file = "set22_right", name = { es = "Peixe: ¡Que me pegan!", en = "Peixe: Stop Hitting Me!" },
+            fx = {
+                { kind = "glow", file = "set22_right_fx1", min = 0.05, max = 0.90, period = 1.8 },
+                { kind = "drop", file = "fx_drop", x = 57.5, y = 23.0, size = 2.8, fall = 12, period = 2.8, color = { 0.45, 0.85, 1.00 } },
+            },
+        },
+    },
+    {
+        id = "cuentodepapel", character = "peixe", style = "artisticos",
+        name = { es = "Cuento de Papel", en = "Papercraft Tale" },
+        desc = { es = "Diorama de papel recortado 3D: navegante bajo la luna + murloc de origami", en = "3D layered cut-paper diorama: moonlit navigator + leaping origami murloc" },
+        left = {
+            file = "set23_left", name = { es = "Papel 3D: El Navegante", en = "3D Papercraft: The Navigator" },
+            fx = {
+                { kind = "glow", file = "set23_left_fx1", min = 0.05, max = 0.70, period = 4.5 },
+                { kind = "motes", x = 42, y = 78, w = 54, rise = 22, n = 6, size = 1.8, period = 4.8, color = { 1.00, 0.88, 0.55 } },
+            },
+        },
+        right = {
+            file = "set23_right", name = { es = "Papel 3D: Murloc de Origami", en = "3D Papercraft: Origami Murloc" },
+            fx = {
+                { kind = "glow", file = "set23_right_fx1", min = 0.10, max = 0.75, period = 4.5 },
+                { kind = "motes", x = 52, y = 76, w = 56, rise = 22, n = 7, size = 1.8, period = 4.6, color = { 1.00, 0.86, 0.50 } },
+            },
+        },
+    },
+    {
+        id = "totempeixe", character = "peixe", style = "realistas",
+        name = { es = "Tótem de Peixe", en = "Peixe's Totem" },
+        desc = { es = "Madera tiki tallada y pintada a mano con gemas incrustadas y antorchas", en = "Hand-carved painted tiki wood figurines with inlaid gems and torches" },
+        left = {
+            file = "set24_left", name = { es = "Madera Tiki: Guardián", en = "Tiki Wood: Guardian" },
+            fx = {
+                { kind = "glow", file = "set24_left_fx1", min = 0.15, max = 0.90, period = 2.4 },
+                { kind = "motes", x = 14.5, y = 72, w = 6, rise = 16, n = 5, size = 1.8, period = 2.8, color = { 1.00, 0.62, 0.20 } },
+            },
+        },
+        right = {
+            file = "set24_right", name = { es = "Madera Tiki: Campeón", en = "Tiki Wood: Champion" },
+            fx = {
+                { kind = "glow", file = "set24_right_fx1", min = 0.15, max = 0.90, period = 2.4 },
+                { kind = "motes", x = 85.5, y = 66, w = 6, rise = 16, n = 5, size = 1.8, period = 2.8, color = { 1.00, 0.62, 0.20 } },
+                { kind = "motes", x = 81.5, y = 28, w = 8, rise = 10, n = 4, size = 1.6, period = 3.4, color = { 0.35, 0.92, 0.98 } },
             },
         },
     },

@@ -4,7 +4,7 @@
 ## Notes-esES: Cambia los grifos de la barra de acción por otras figuras. Escribe /peixe para elegirlas.
 ## Notes-esMX: Cambia los grifos de la barra de acción por otras figuras. Escribe /peixe para elegirlas.
 ## Author: Peixe
-## Version: 2.1.0
+## Version: 2.2.0
 ## IconTexture: Interface\AddOns\PeixeEndCaps\Textures\icon.tga
 ## Category: Action Bars
 ## Category-esES: Barras de acción

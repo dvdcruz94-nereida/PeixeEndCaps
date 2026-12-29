@@ -38,6 +38,8 @@ ns.CATEGORIES = {
         desc = { es = "Objetos y muñecos que parecen de verdad", en = "Objects and puppets that look real" } },
     { id = "artisticos", name = { es = "Artísticos", en = "Artistic" },
         desc = { es = "Vidrieras, estampas, códices y otras técnicas de arte", en = "Stained glass, prints, manuscripts and other art techniques" } },
+    { id = "comic",      name = { es = "Cómic", en = "Comic" },
+        desc = { es = "Caricatura e historieta con tinta expresiva", en = "Expressive inked comic and cartoon" } },
 }
 
 ns.SETS = {

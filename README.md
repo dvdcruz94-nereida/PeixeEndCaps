@@ -18,6 +18,7 @@ Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los grifos de lo
 **Personalizados**: diseños hechos para un personaje concreto, que puede usar cualquiera. Se elige primero el personaje.
 
 - **Nonteño Maná** (9 sets, todos con movimiento): Luz y Sombra, Los dos loas, Antes y después, OOM, El gran robo del maná, El santo troll, La gran ola de maná, Torneo de caracoles y Teatro de sombras.
+- **Peixe** (4 sets, todos con movimiento): Guardia del Bastión (pintura épica), Noche de Raid (cómic), Cuento de Papel (diorama de papel recortado 3D) y Tótem de Peixe (madera tiki tallada y pintada a mano).
 
 ## Instalación
 
