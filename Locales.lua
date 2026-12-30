@@ -17,7 +17,6 @@ local TEXT = {
     -- Panel
     TAB_PERSONAL      = { es = "Personalizados", en = "Custom" },
     TAB_PERSONAL_DESC = { es = "Hechos para un personaje concreto. Los puede usar cualquiera.", en = "Designs made for a specific character. Anyone can use them." },
-    CHARACTER         = { es = "Personaje:", en = "Character:" },
     PICK_SET          = { es = "Set completo", en = "Full set" },
     PICK_LEFT         = { es = "Solo izquierda", en = "Left only" },
     PICK_RIGHT        = { es = "Solo derecha", en = "Right only" },

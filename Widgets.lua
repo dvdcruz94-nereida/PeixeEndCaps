@@ -123,13 +123,15 @@ UI.ClickSound = ClickSound
 --------------------------------------------------------------------------------
 -- Boton plano y grupo de botones
 --------------------------------------------------------------------------------
-function UI.Button(parent, width, height, text, onClick)
+-- align = "LEFT" pone el texto a la izquierda; si no, centrado
+function UI.Button(parent, width, height, text, onClick, align)
     local button = CreateFrame("Button", nil, parent)
     button:SetSize(width, height)
     UI.Backdrop(button, "normal")
 
     local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    label:SetPoint("CENTER", button, "CENTER", 0, 0)
+    local point, inset = align or "CENTER", align and 10 or 0
+    label:SetPoint(point, button, point, inset, 0)
     label:SetText(text)
     button.label = label
 
@@ -144,8 +146,8 @@ function UI.Button(parent, width, height, text, onClick)
     end
     button:SetScript("OnEnter", function() hovered = true Update() end)
     button:SetScript("OnLeave", function() hovered = false Update() end)
-    button:SetScript("OnMouseDown", function() label:SetPoint("CENTER", button, "CENTER", 1, -1) end)
-    button:SetScript("OnMouseUp", function() label:SetPoint("CENTER", button, "CENTER", 0, 0) end)
+    button:SetScript("OnMouseDown", function() label:SetPoint(point, button, point, inset + 1, -1) end)
+    button:SetScript("OnMouseUp", function() label:SetPoint(point, button, point, inset, 0) end)
     button:SetScript("OnClick", function(self)
         ClickSound()
         onClick(self)

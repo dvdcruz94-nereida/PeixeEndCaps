@@ -9,9 +9,13 @@ local ADDON_NAME, ns = ...
       float    una pieza suelta que flota          file, [box], [dx], [dy], period, [phase], [min], [max]
       drop     una gota que se forma y cae         file, [box] o [x, y, size], fall, period
       motes    motas o burbujas que suben          [file], x, y, w, rise, n, size, period, color
+               (con rise negativo caen: nieve, hojas)
+      spin     una pieza cuadrada que gira         file, box, period, [back] (al reves)
+               o que se balancea                   con "arc" (grados a cada lado)
+               eje: el centro, o pivot = { x, y }  [dy, beat, beatPhase]: ademas sube y baja
 
     Posiciones y tamanos en % de la imagen, desde arriba a la izquierda. "step" mueve la
-    pieza a saltos de un pixel dibujado (para el pixel art). "blend" vale "ADD" (luz) o "BLEND".
+    pieza a saltos de un pixel dibujado (para el pixel art): true son 3, o el numero que sea. "blend" vale "ADD" (luz) o "BLEND".
 
     Todo son texturas propias sobre el marco del addon: nunca se toca un marco de Blizzard.
 ----------------------------------------------------------------------------]]
@@ -23,6 +27,7 @@ local TICK = 1 / 30          -- como mucho 30 actualizaciones por segundo
 local PIXEL = 3 / 512        -- un pixel dibujado del pixel art, en proporcion de la imagen
 local FULL = { 0, 0, 100, 100 }
 local WHITE = { 1, 1, 1 }
+local SOLID = { float = true, drop = true, spin = true }   -- piezas del dibujo; lo demas es luz
 
 local cos, sin, pi, floor = math.cos, math.sin, math.pi, math.floor
 
@@ -30,8 +35,9 @@ local function Wave(t, period, phase)
     return 0.5 - 0.5 * cos(2 * pi * (t / period + (phase or 0)))
 end
 
-local function Snap(v)
-    return floor(v / PIXEL + 0.5) * PIXEL
+local function Snap(v, step)
+    local unit = step == true and PIXEL or step / 512
+    return floor(v / unit + 0.5) * unit
 end
 
 -- Coloca la pieza con su centro en (x, y), en proporcion de la imagen y ya espejada si hace falta
@@ -66,7 +72,7 @@ function RUN.float(slot, run, t)
     local k = wave * 2 - 1
     local dx, dy = (e.dx or 0) / 100 * k, (e.dy or 0) / 100 * k
     if e.step then
-        dx, dy = Snap(dx), Snap(dy)
+        dx, dy = Snap(dx, e.step), Snap(dy, e.step)
     end
     Place(slot, run, run.x + dx, run.y + dy)
     if e.min then
@@ -85,7 +91,7 @@ function RUN.drop(slot, run, t)
     elseif p > 0.55 then
         local q = (p - 0.55) / 0.33
         fall = e.fall / 100 * q * q
-        if e.step then fall = Snap(fall) end
+        if e.step then fall = Snap(fall, e.step) end
     end
     Place(slot, run, run.x, run.y + fall)
     run.tex:SetAlpha(alpha)
@@ -97,10 +103,44 @@ function RUN.motes(slot, run, t)
     local x = run.x + 0.012 * sin(2 * pi * (p + run.seed))
     local y = run.y - e.rise / 100 * p
     if e.step then
-        x, y = Snap(x), Snap(y)
+        x, y = Snap(x, e.step), Snap(y, e.step)
     end
     Place(slot, run, x, y)
     run.tex:SetAlpha((p < 0.2 and p / 0.2 or (1 - p) / 0.8) * 0.9)
+end
+
+-- Gira la imagen con sus coordenadas de textura: vale tambien espejada, cosa que SetRotation no asegura
+local function Turn(slot, tex, angle)
+    local c, s = cos(angle) / 2, sin(angle) / 2
+    local ax, ay, bx, by = 0.5 - c - s, 0.5 + s - c, 0.5 - c + s, 0.5 + s + c      -- arriba y abajo a la izquierda
+    local dx, dy, ex, ey = 0.5 + c - s, 0.5 - s - c, 0.5 + c + s, 0.5 - s + c      -- arriba y abajo a la derecha
+    if slot.flip then
+        tex:SetTexCoord(dx, dy, ex, ey, ax, ay, bx, by)
+    else
+        tex:SetTexCoord(ax, ay, bx, by, dx, dy, ex, ey)
+    end
+end
+
+function RUN.spin(slot, run, t)
+    local e = run.e
+    local turn
+    if e.arc then
+        turn = sin(2 * pi * (t / e.period + (e.phase or 0))) * e.arc * pi / 180
+    else
+        turn = 2 * pi * ((t / e.period + (e.phase or 0)) % 1)
+        if e.back then turn = -turn end
+    end
+    Turn(slot, run.tex, turn)
+    local x, y = run.x, run.y
+    if e.pivot then
+        local px, py = e.pivot[1] / 100, e.pivot[2] / 100
+        local c, s = cos(turn), sin(turn)
+        x, y = px + (run.x - px) * c - (run.y - py) * s, py + (run.x - px) * s + (run.y - py) * c
+    end
+    if e.dy then
+        y = y + e.dy / 100 * (Wave(t, e.beat, e.beatPhase) * 2 - 1)
+    end
+    Place(slot, run, x, y)
 end
 
 local function Update(frame, elapsed)
@@ -124,7 +164,7 @@ local function Acquire(slot, e, file, w, h)
     end
     tex:SetDrawLayer("OVERLAY", math.min(slot.used, 7))
     tex:SetTexture(ns.TEX_PATH .. file .. ".tga")
-    tex:SetBlendMode(e.blend or ((e.kind == "float" or e.kind == "drop") and "BLEND" or "ADD"))
+    tex:SetBlendMode(e.blend or (SOLID[e.kind] and "BLEND" or "ADD"))
     local color = e.color or WHITE
     tex:SetVertexColor(color[1], color[2], color[3])
     if slot.flip then

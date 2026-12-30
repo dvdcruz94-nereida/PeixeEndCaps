@@ -4,7 +4,7 @@ if not ns.TABS then return end
 --[[--------------------------------------------------------------------------
     PANEL (/peixe)
 
-    Izquierda: pestanas, selector de personaje (en Personalizados) y galeria.
+    Izquierda: pestanas, lista de personajes (en Personalizados) y galeria.
     Derecha: vista previa grande y animada, y los ajustes.
     La galeria reparte el hueco sola: cuantos menos disenos hay, mas grandes se ven,
     y si no caben todos aparece una barra para desplazarse.
@@ -15,7 +15,8 @@ local L, UI = ns.L, ns.UI
 local WIDTH, HEIGHT = 1240, 780
 local LEFT_X, LEFT_W = 20, 752
 local RIGHT_X, RIGHT_W = 800, 420
-local GALLERY_BOTTOM = -760
+local GALLERY_TOP, GALLERY_BOTTOM = -132, -760
+local LIST_W = 178            -- lista de personajes
 local GAP = 8
 
 local window
@@ -60,11 +61,11 @@ local function ViewCurrent()
 end
 
 -- Reparto de la galeria: columnas y filas con las que las figuras salen mas grandes
-local function GetLayout(count, height)
+local function GetLayout(count, areaWidth, height)
     local single = view.pick ~= "set"
-    local maxCells = single and 24 or 12
+    local maxCells = (single and 24 or 12) / (areaWidth < LEFT_W and 2 or 1)
     local scrolls = count > maxCells
-    local width = LEFT_W - (scrolls and 18 or 0)
+    local width = areaWidth - (scrolls and 18 or 0)
     local wanted = math.min(count, maxCells)
     local best
     for cols = 1, 6 do
@@ -101,45 +102,29 @@ local function CreateTabs(parent)
     end
 end
 
--- Un boton por personaje; con flechas si no caben todos
-local function CreateCharacterRow(parent)
-    local VISIBLE, WIDTH_EACH, X = 4, 142, LEFT_X + 78
-    local row = CreateFrame("Frame", nil, parent)
-    row:SetSize(LEFT_W, 26)
-    row:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X, -128)
-    UI.Text(row, "GameFontHighlightSmall", 0, -7, L.CHARACTER, "gray")
-
-    local first, buttons = 1, {}
-    for i = 1, VISIBLE do
-        local button = UI.Button(row, WIDTH_EACH, 26, "", function(self) SetView(view.tab, self.group) end)
-        button:SetPoint("TOPLEFT", row, "TOPLEFT", X - LEFT_X + (i - 1) * (WIDTH_EACH + 6), 0)
-        buttons[i] = button
+-- Lista de personajes, a la izquierda de sus disenos: todos a la vista
+local function CreateCharacterList(parent)
+    local characters
+    for _, tab in ipairs(ns.TABS) do
+        if tab.personal then characters = tab end
     end
-    local function Step(delta)
-        first = math.max(1, math.min(first + delta, #view.tab.groups - VISIBLE + 1))
-        ns:RefreshPanel()
-    end
-    local prev = UI.Button(row, 22, 26, "<", function() Step(-1) end)
-    prev:SetPoint("TOPRIGHT", row, "TOPRIGHT", -26, 0)
-    local following = UI.Button(row, 22, 26, ">", function() Step(1) end)
-    following:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
+    if not characters then return end
+    local list = CreateFrame("Frame", nil, parent)
+    list:SetSize(LIST_W, GALLERY_TOP - GALLERY_BOTTOM)
+    list:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X, GALLERY_TOP)
 
-    UI.OnRefresh(function()
-        row:SetShown(view.tab.personal == true)
-        if not view.tab.personal then return end
-        local groups = view.tab.groups
-        for i, button in ipairs(buttons) do
-            local group = groups[first + i - 1]
-            button.group = group
-            button:SetShown(group ~= nil)
-            if group then
-                button.label:SetText(group.name .. "  |cFF8E929B" .. #group.presets .. "|r")
-                button:SetSelected(group == view.group)
-            end
-        end
-        prev:SetShown(#groups > VISIBLE)
-        following:SetShown(#groups > VISIBLE)
-    end)
+    local gap, count = 5, #characters.groups
+    local height = math.min(34, (GALLERY_TOP - GALLERY_BOTTOM + gap) / count - gap)
+    for i, group in ipairs(characters.groups) do
+        local button = UI.Button(list, LIST_W, height, group.name, function() SetView(characters, group) end, "LEFT")
+        button:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(i - 1) * (height + gap))
+        local number = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        number:SetPoint("RIGHT", button, "RIGHT", -10, 0)
+        number:SetText(#group.presets)
+        UI.Color(number, "gray")
+        UI.OnRefresh(function() button:SetSelected(view.group == group) end)
+    end
+    UI.OnRefresh(function() list:SetShown(view.tab == characters) end)
 end
 
 --------------------------------------------------------------------------------
@@ -249,14 +234,14 @@ local function CreateGallery(parent)
     gallery:SetScript("OnMouseWheel", function(_, direction) ScrollTo(view.offset - direction) end)
 
     UI.OnRefresh(function()
-        local top = view.tab.personal and -164 or -132
-        local height = top - GALLERY_BOTTOM
+        local indent = view.tab.personal and LIST_W + GAP + 4 or 0
+        local width, height = LEFT_W - indent, GALLERY_TOP - GALLERY_BOTTOM
         gallery:ClearAllPoints()
-        gallery:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X, top)
-        gallery:SetSize(LEFT_W, height)
+        gallery:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X + indent, GALLERY_TOP)
+        gallery:SetSize(width, height)
 
         items = GetItems()
-        layout = GetLayout(#items, height)
+        layout = GetLayout(#items, width, height)
         maxOffset = math.max(0, math.ceil(#items / layout.cols) - layout.rows)
         view.offset = math.min(view.offset, maxOffset)
 
@@ -590,7 +575,7 @@ local function CreateWindow()
     local desc = UI.Text(f, "GameFontHighlightSmall", LEFT_X + 384, -101, "", "gray", LEFT_W - 384, "RIGHT")
     UI.OnRefresh(function() desc:SetText(view.tab.desc) end)
 
-    CreateCharacterRow(f)
+    CreateCharacterList(f)
     local gallery = CreateGallery(f)
     gallery.preview = CreateStage(f)
     CreateSettings(f)

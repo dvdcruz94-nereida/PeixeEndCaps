@@ -8,7 +8,7 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v2.2.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
+**PeixeEndCaps** (v2.3.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 - **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
@@ -20,16 +20,16 @@
 | `Locales.lua` | Todos los textos de la interfaz, en español e inglés. |
 | `Sets.lua` | **Diseños genéricos**: categorías y sets. |
 | `Personal.lua` | **Diseños personalizados**: personajes y sus sets. |
-| `Effects.lua` | Motor de movimiento suave (luces, chispas, gotas, piezas que flotan, neón). |
+| `Effects.lua` | Motor de movimiento suave (luces, chispas, gotas, piezas que flotan, giran o se balancean, neón). |
 | `Core.lua` | Registro, configuración guardada, colocación en la barra y comandos `/peixe`. |
 | `Widgets.lua` | Piezas del panel: botones, casillas, deslizadores y textos. |
 | `Mover.lua` | Modo de arrastrar las figuras con el ratón. |
 | `Minimap.lua` | Botón del minimapa y menú de addons. |
 | `Options.lua` | El panel: pestañas, galería, vista previa y ajustes. |
-| `Textures/` | `setN_left.tga` y `setN_right.tga` (512×512), capas de efectos (`_fx1`, `_off`, `_p1`…), `icon.tga` y `ui_stage.tga`. |
+| `Textures/` | `setN_left.tga` y `setN_right.tga` (512×512), capas de efectos (`_fx1`, `_off`, `_p1`…), dibujitos sueltos para los efectos (`fx_drop`, `fx_note`, `fx_puff`, `fx_petal`, `fx_zeta`…), `icon.tga` y `ui_stage.tga`. |
 
 ### Cómo funciona
-- **Pestañas:** una por categoría de `Sets.lua` que tenga algún set (las vacías no se ven y aparecen solas con el primero) y, al final, **Personalizados**, donde se elige el personaje.
+- **Pestañas:** una por categoría de `Sets.lua` que tenga algún set (las vacías no se ven y aparecen solas con el primero) y, al final, **Personalizados**, donde se elige el personaje en una lista a la izquierda (sale de `ns.CHARACTERS`; no hay que tocar el panel al añadir uno).
 - **Galería:** reparte el hueco sola; cuantos menos diseños, más grandes. Si no caben, sale una barra para desplazarse. No hay que recolocar nada al añadir sets.
 - **Ventana:** el contenido mide siempre 1240×780 y cambiar el tamaño cambia la escala. De serie se coloca por encima de las figuras, para verlas puestas mientras se elige.
 - **Vista previa:** pasar el ratón enseña el diseño en grande y animado; el clic lo pone.
@@ -67,7 +67,7 @@
 - Las capas de efectos pueden ser más pequeñas (256×256), siempre potencia de 2.
 
 ### C) Un set genérico
-1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga` (el siguiente número libre es el **25**).
+1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga` (el siguiente número libre es el **25**; del **101** al **123** son los personalizados de la manada).
 2. Añade una entrada **al final** de `ns.SETS`, en `Sets.lua`:
    ```lua
    {
@@ -82,10 +82,15 @@
 
 ### D) Un set personalizado
 1. Si el personaje es nuevo, añade una línea en `ns.CHARACTERS`, en `Personal.lua`: `{ id = "fulano", name = "Fulano" },`
-2. Añade el set **al final** de `ns.PERSONAL_SETS`, igual que uno genérico pero con `character = "fulano", style = "fantasia"` en lugar de `category`. El `style` es una categoría de `Sets.lua` y sale como etiqueta en la tarjeta.
+2. Añade el set **al final** de `ns.PERSONAL_SETS`, igual que uno genérico pero con `character = "fulano", style = "fantasia"` en lugar de `category`. El `style` sale como etiqueta en la tarjeta: el `id` de una categoría de `Sets.lua`, o un estilo propio, `style = { es = "Fieltro", en = "Felt" }`.
 
 ### E) Movimiento (opcional)
-Lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`) están explicados al principio de `Effects.lua`, y los sets de `Personal.lua` sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
+Lista `fx` en `left` o `right`. Los tipos (`glow`, `flicker`, `float`, `drop`, `motes`, `spin`) están explicados al principio de `Effects.lua`, y los sets de `Personal.lua` sirven de ejemplo. Las capas de luz son imágenes sobre transparente que se suman al dibujo.
+
+- **Piezas que se mueven** (`float` y `spin`): el set lleva `base = "setN_left_base"` (el dibujo sin la pieza) y la pieza aparte, con su sitio en `ns.PIECES`. `file` sigue siendo el dibujo entero: es el que se ve con el movimiento apagado.
+- **`spin`** gira (ruedas, aspas) o, con `arc`, se balancea alrededor de `pivot` (colas, brazos). La pieza tiene que ser **cuadrada** y de 64, 128, 256 o 512 px justos, recortada sin reescalar: si no, se nota el corte.
+- **Dos dibujos que se alternan** (un parpadeo, una bombilla): `flicker` con `blend = "BLEND"`.
+- **Nieve, hojas o pétalos:** `motes` con `rise` negativo.
 
 ### F) Publicar
 Sube `Version` en `PeixeEndCaps.toc` y `ns.VERSION` en `Core.lua`, actualiza `README.md`, haz commit y `git push`: se publica sola (ver el apartado 4).

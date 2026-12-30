@@ -10,7 +10,7 @@ end
 
 local L, T = ns.L, ns.T
 
-ns.VERSION = "2.2.0"
+ns.VERSION = "2.3.0"
 ns.TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 --------------------------------------------------------------------------------
@@ -48,7 +48,7 @@ local function AddSets(sets, prefix, groups, groupKey)
             name = T(set.name),
             desc = T(set.desc),
             group = group,
-            style = set.style and T(ns.CATEGORY[set.style].name) or nil,
+            style = set.style and (ns.CATEGORY[set.style] and ns.CATEGORY[set.style].name or T(set.style)) or nil,
         }
         preset.left = AddArt(set.left, "left", preset, prefix .. (index * 2 - 1))
         preset.right = AddArt(set.right, "right", preset, prefix .. (index * 2))
