@@ -18,7 +18,7 @@ Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los grifos de lo
 **Personalizados**: diseños hechos para un personaje concreto, que puede usar cualquiera. Se elige primero el personaje.
 
 - **Nonteño Maná** (9 sets, todos con movimiento): Luz y Sombra, Los dos loas, Antes y después, OOM, El gran robo del maná, El santo troll, La gran ola de maná, Torneo de caracoles y Teatro de sombras.
-- **Peixe** (4 sets, todos con movimiento): Guardia del Bastión (pintura épica), Noche de Raid (cómic), Cuento de Papel (diorama de papel recortado 3D) y Tótem de Peixe (madera tiki tallada y pintada a mano).
+- **Peixe** (6 sets, todos con movimiento): Guardia del Bastión (pintura épica), Noche de Raid (cómic), Cuento de Papel (diorama de papel recortado 3D), Tótem de Peixe (madera tiki tallada y pintada a mano), Furia Urbana (street art estilo Spider-Verse) y Metal y Furia (portada heavy metal de los 80).
 - **La manada** (23 sets para 13 personajes, todos con movimiento y cada uno con su propio estilo: fieltro, porcelana, papel recortado, tapiz, cartel de cine…):
   - Chosalove Iv: Barra libre y Noventa vidas
   - Croca Apedra: ¿Hombre o toro? y Hibernando
@@ -75,7 +75,7 @@ Addon for **World of Warcraft: Forever** that replaces the gryphons at the ends 
 - **See it before you use it**: hover a design to see it large and animated.
 - **Mix freely**: a full set, or a different figure on each side.
 - **Put them where you want**: with the sliders or by dragging them on the bar. Each figure remembers its size and position.
-- **Classic** (11 bronze and silver sets) and **Custom** (36 animated sets made for 15 specific characters, which anyone can use).
+- **Classic** (11 bronze and silver sets) and **Custom** (38 animated sets made for 15 specific characters, which anyone can use).
 
 Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Drag the panel to move it and its bottom right corner to resize it. Other commands: `/peixe move | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
 

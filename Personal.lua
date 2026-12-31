@@ -771,6 +771,47 @@ ns.PERSONAL_SETS = {
             },
         },
     },
+    -- ------------------------------------------------ Peixe (Guerrero Furia)
+    {
+        id = "furiaurbana", character = "peixe", style = { es = "Street Art", en = "Street Art" },
+        name = { es = "Furia Urbana", en = "Urban Fury" },
+        desc = { es = "Street art estilo Spider-Verse: carga con estela de fuego + tajo doble en llamas", en = "Spider-Verse street art: fiery charge trail + blazing twin-blade cross-slash" },
+        left = {
+            file = "set25_left", name = { es = "Furia Urbana: Carga Ardiente", en = "Urban Fury: Blazing Charge" },
+            fx = {
+                { kind = "glow", file = "set25_left_fx1", min = 0.15, max = 0.95, period = 2.0 },
+                { kind = "motes", x = 22, y = 56, w = 22, rise = 24, n = 8, size = 2.2, period = 3.0, color = { 1.00, 0.62, 0.18 } },
+            },
+        },
+        right = {
+            file = "set25_right", name = { es = "Furia Urbana: Tajo Doble", en = "Urban Fury: Twin Cross-Slash" },
+            fx = {
+                { kind = "glow", file = "set25_right_fx1", min = 0.15, max = 0.95, period = 1.8 },
+                { kind = "motes", x = 74, y = 44, w = 20, rise = 22, n = 8, size = 2.2, period = 2.8, color = { 1.00, 0.42, 0.16 } },
+            },
+        },
+    },
+    {
+        id = "metalyfuria", character = "peixe", style = { es = "Heavy Metal 80s", en = "80s Heavy Metal" },
+        name = { es = "Metal y Furia", en = "Metal & Fury" },
+        desc = { es = "Portada de vinilo heavy metal de los 80: relámpagos en los cuernos + choque de hojas sobre lava", en = "80s heavy metal album cover: lightning across the bone horns + clashing chrome blades over lava" },
+        left = {
+            file = "set26_left", name = { es = "Heavy Metal: Señor del Trueno", en = "Heavy Metal: Thunder Lord" },
+            fx = {
+                { kind = "glow", file = "set26_left_fx1", min = 0.15, max = 0.95, period = 2.2 },
+                { kind = "motes", x = 52, y = 88, w = 52, rise = 26, n = 7, size = 2.0, period = 3.8, color = { 1.00, 0.52, 0.15 } },
+                { kind = "motes", x = 56, y = 24, w = 26, rise = 12, n = 5, size = 1.7, period = 2.4, color = { 0.55, 0.92, 1.00 } },
+            },
+        },
+        right = {
+            file = "set26_right", name = { es = "Heavy Metal: Furia Desatada", en = "Heavy Metal: Unleashed Fury" },
+            fx = {
+                { kind = "glow", file = "set26_right_fx1", min = 0.15, max = 0.95, period = 1.9 },
+                { kind = "motes", x = 50, y = 88, w = 58, rise = 26, n = 7, size = 2.0, period = 3.6, color = { 1.00, 0.50, 0.14 } },
+                { kind = "motes", x = 72, y = 48, w = 18, rise = 18, n = 6, size = 1.9, period = 2.5, color = { 1.00, 0.80, 0.28 } },
+            },
+        },
+    },
 }
 
 -- Recuadro de cada pieza suelta en % de la imagen: { x, y, ancho, alto }, medido desde arriba a la izquierda
