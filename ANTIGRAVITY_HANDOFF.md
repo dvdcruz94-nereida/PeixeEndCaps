@@ -8,7 +8,7 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v2.3.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
+**PeixeEndCaps** (v2.5.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 - **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
@@ -22,6 +22,7 @@
 | `Personal.lua` | **Diseños personalizados**: personajes y sus sets. |
 | `Effects.lua` | Motor de movimiento suave (luces, chispas, gotas, piezas que flotan, giran o se balancean, neón). |
 | `Core.lua` | Registro, configuración guardada, colocación en la barra y comandos `/peixe`. |
+| `Auto.lua` | Cambio automático por situación (actitud/forma/aura/sigilo de clase, especialización, montura, combate, ciudad, instancia, muerto), guardado por personaje en `PeixeEndCapsCharDB.auto`. |
 | `Widgets.lua` | Piezas del panel: botones, casillas, deslizadores y textos. |
 | `Mover.lua` | Modo de arrastrar las figuras con el ratón. |
 | `Minimap.lua` | Botón del minimapa y menú de addons. |
@@ -29,7 +30,7 @@
 | `Textures/` | `setN_left.tga` y `setN_right.tga` (512×512), capas de efectos (`_fx1`, `_off`, `_p1`…), dibujitos sueltos para los efectos (`fx_drop`, `fx_note`, `fx_puff`, `fx_petal`, `fx_zeta`…), `icon.tga` y `ui_stage.tga`. |
 
 ### Cómo funciona
-- **Pestañas:** una por categoría de `Sets.lua` que tenga algún set (las vacías no se ven y aparecen solas con el primero) y, al final, **Personalizados**, donde se elige el personaje en una lista a la izquierda (sale de `ns.CHARACTERS`; no hay que tocar el panel al añadir uno).
+- **Pestañas:** una por categoría de `Sets.lua` que tenga algún set (las vacías no se ven y aparecen solas con el primero), **Personalizados** (lista de personajes a la izquierda) y **Automático** (reglas por personaje con botón «Usar actual» y prioridad de arriba abajo).
 - **Galería:** reparte el hueco sola; cuantos menos diseños, más grandes. Si no caben, sale una barra para desplazarse. No hay que recolocar nada al añadir sets.
 - **Ventana:** el contenido mide siempre 1240×780 y cambiar el tamaño cambia la escala. De serie se coloca por encima de las figuras, para verlas puestas mientras se elige.
 - **Vista previa:** pasar el ratón enseña el diseño en grande y animado; el clic lo pone.

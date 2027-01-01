@@ -9,6 +9,7 @@ Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los grifos de lo
 - **Elegir viendo el resultado.** Al pasar el ratón por un diseño, se ve en grande y con movimiento antes de ponerlo.
 - **Combinar a tu gusto.** Pon un set completo o una figura distinta en cada lado.
 - **Colocarlas donde quieras.** Con los deslizadores o arrastrándolas con el ratón sobre la barra. Cada figura recuerda su tamaño y su posición.
+- **Cambio automático por situación.** En la pestaña **Automático** puedes asignar diseños distintos para cada actitud/forma/sigilo/aura de tu clase, especialización (Spec 1 / Spec 2), montura, combate, ciudad, banda, mazmorra, PvP o muerto.
 - **Volver a los grifos de Blizzard**, o no llevar nada, con un clic.
 
 ## Diseños
@@ -53,6 +54,7 @@ El panel se mueve arrastrándolo y cambia de tamaño desde su esquina inferior d
 | Comando | Qué hace |
 |---|---|
 | `/peixe mover` | Arrastrar las figuras con el ratón |
+| `/peixe auto` | Enciende o apaga el cambio automático de este personaje |
 | `/peixe default` | Vuelven las figuras de Blizzard |
 | `/peixe ocultar` | Sin figuras |
 | `/peixe movimiento` | Enciende o apaga el movimiento suave |
@@ -75,8 +77,9 @@ Addon for **World of Warcraft: Forever** that replaces the gryphons at the ends 
 - **See it before you use it**: hover a design to see it large and animated.
 - **Mix freely**: a full set, or a different figure on each side.
 - **Put them where you want**: with the sliders or by dragging them on the bar. Each figure remembers its size and position.
+- **Automatic switching**: in the **Auto** tab, assign different figures per class stance/form/stealth/aura, specialization, mount, combat, resting, raid, dungeon, PvP, or dead/ghost.
 - **Classic** (11 bronze and silver sets) and **Custom** (38 animated sets made for 15 specific characters, which anyone can use).
 
-Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Drag the panel to move it and its bottom right corner to resize it. Other commands: `/peixe move | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
+Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Drag the panel to move it and its bottom right corner to resize it. Other commands: `/peixe move | auto | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
 
 The addon is in Spanish on Spanish clients and in English on every other one.

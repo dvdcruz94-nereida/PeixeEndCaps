@@ -10,7 +10,7 @@ end
 
 local L, T = ns.L, ns.T
 
-ns.VERSION = "2.4.0"
+ns.VERSION = "2.5.0"
 ns.TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 --------------------------------------------------------------------------------
@@ -85,6 +85,7 @@ end
 if #characters > 0 then
     table.insert(ns.TABS, { id = "personal", name = L.TAB_PERSONAL, desc = L.TAB_PERSONAL_DESC, count = #ns.PERSONAL_SETS, groups = characters, personal = true })
 end
+table.insert(ns.TABS, { id = "auto", name = L.TAB_AUTO, desc = L.TAB_AUTO_DESC, auto = true })
 
 --------------------------------------------------------------------------------
 -- Configuracion guardada
@@ -186,8 +187,25 @@ function ns:ResetProfile()
     self:Refresh()
 end
 
+-- Resuelve lo que debe verse ahora mismo en la barra (regla automatica o seleccion base)
+function ns:GetEffective()
+    if not profile then
+        return "custom", ns.ART["set1_left"], ns.ART["set1_right"], nil
+    end
+    if ns.Auto and not ns.autoManualPreview then
+        local rule, def = ns.Auto:Resolve()
+        if rule then
+            local left = ns.ART[rule.left] or ns.ART[profile.leftArt]
+            local right = ns.ART[rule.right] or ns.ART[profile.rightArt]
+            return rule.mode, left, right, def
+        end
+    end
+    return profile.mode, ns.ART[profile.leftArt], ns.ART[profile.rightArt], nil
+end
+
 function ns:GetArt(side)
-    return ns.ART[side == "left" and profile.leftArt or profile.rightArt]
+    local _, left, right = self:GetEffective()
+    return side == "left" and left or right
 end
 
 local function RawFit(side, artId)
@@ -293,7 +311,7 @@ local function SetBlizzAlpha(region, alpha)
 end
 
 local function EnforceBlizzAlpha(region)
-    if not isAdjustingBlizz and profile.mode ~= "default" then
+    if not isAdjustingBlizz and (ns:GetEffective()) ~= "default" then
         SetBlizzAlpha(region, 0)
     end
 end
@@ -357,11 +375,12 @@ function ns:Apply()
     HookBlizzRegion(blizzLeft)
     HookBlizzRegion(blizzRight)
 
-    local blizzAlpha = profile.mode == "default" and 1 or 0
+    local mode, leftArt, rightArt = self:GetEffective()
+    local blizzAlpha = mode == "default" and 1 or 0
     SetBlizzAlpha(blizzLeft, blizzAlpha)
     SetBlizzAlpha(blizzRight, blizzAlpha)
 
-    if profile.mode ~= "custom" then
+    if mode ~= "custom" then
         for _, figure in pairs(ns.Figures) do figure:Hide() end
         return
     end
@@ -372,7 +391,7 @@ function ns:Apply()
 
     for _, side in ipairs({ "left", "right" }) do
         local figure = GetFigure(side, parent)
-        local art = self:GetArt(side)
+        local art = side == "left" and leftArt or rightArt
         local scale, x, y, flip = self:GetFit(side, art.id)
         local size = BASE_SIZE * scale
         local inner = side == "left" and "BOTTOMRIGHT" or "BOTTOMLEFT"
@@ -403,6 +422,7 @@ end
 
 function ns:SetMode(mode)
     profile.mode = mode
+    if self.IsPanelOpen and self:IsPanelOpen() then self.autoManualPreview = true end
     self:Refresh()
 end
 
@@ -419,6 +439,7 @@ end
 function ns:SelectPreset(preset)
     profile.mode = "custom"
     profile.leftArt, profile.rightArt = preset.left.id, preset.right.id
+    if self.IsPanelOpen and self:IsPanelOpen() then self.autoManualPreview = true end
     self:Refresh()
 end
 
@@ -426,6 +447,7 @@ function ns:SelectArt(side, art)
     profile.mode = "custom"
     if side ~= "right" then profile.leftArt = art.id end
     if side ~= "left" then profile.rightArt = art.id end
+    if self.IsPanelOpen and self:IsPanelOpen() then self.autoManualPreview = true end
     self:Refresh()
 end
 
@@ -496,12 +518,19 @@ Command("minimapa minimap", function()
     ns:SetMinimapShown(PeixeEndCapsDB.minimap.hide == true)
     ns:Print(PeixeEndCapsDB.minimap.hide and L.MINIMAP_OFF or L.MINIMAP_ON)
 end)
+Command("auto automatico automatic", function()
+    if not ns.Auto then return end
+    ns.Auto:SetEnabled(not ns.Auto:IsEnabled())
+    ns:Print(ns.Auto:IsEnabled() and L.CHAT_AUTO_ON or L.CHAT_AUTO_OFF)
+end)
 Command("debug", function()
     local container, _, _, mainBar, source = ns:DetectBlizzEndCaps()
+    local mode, leftArt, rightArt, activeDef = ns:GetEffective()
     ns:Print("v" .. ns.VERSION .. " | " .. source
         .. " | bar=" .. tostring(mainBar and mainBar:GetName())
         .. " | shown=" .. tostring(container and container:IsShown() or false)
-        .. " | " .. profile.leftArt .. " + " .. profile.rightArt)
+        .. " | mode=" .. mode .. " | " .. leftArt.id .. " + " .. rightArt.id
+        .. (activeDef and (" | auto=" .. activeDef.key) or ""))
 end)
 
 SlashCmdList["PEIXEENDCAPS"] = function(message)

@@ -20,7 +20,7 @@ local LIST_W = 178            -- lista de personajes
 local GAP = 8
 
 local window
-local view = { pick = "set", offset = 0, fitTarget = "both" }
+local view = { pick = "set", offset = 0, autoOffset = 0, fitTarget = "both" }
 
 --------------------------------------------------------------------------------
 -- Lo que se esta viendo
@@ -37,8 +37,8 @@ local function GetItems()
 end
 
 local function SetView(tab, group)
-    view.tab, view.group = tab, group or tab.groups[1]
-    view.offset, view.hover = 0, nil
+    view.tab, view.group = tab, group or (tab.groups and tab.groups[1]) or nil
+    view.offset, view.autoOffset, view.hover, view.hoverRule = 0, 0, nil, nil
     ns:RefreshPanel()
 end
 
@@ -51,13 +51,19 @@ end
 local function ViewCurrent()
     local group = ns:GetArt("left").preset.group
     for _, tab in ipairs(ns.TABS) do
-        for _, candidate in ipairs(tab.groups) do
-            if candidate == group then
-                view.tab, view.group = tab, group
+        if tab.groups then
+            for _, candidate in ipairs(tab.groups) do
+                if candidate == group then
+                    view.tab, view.group = tab, group
+                end
             end
         end
     end
-    view.offset, view.hover = 0, nil
+    if not view.tab then
+        view.tab = ns.TABS[1]
+        view.group = view.tab.groups and view.tab.groups[1] or nil
+    end
+    view.offset, view.autoOffset, view.hover, view.hoverRule = 0, 0, nil, nil
 end
 
 -- Reparto de la galeria: columnas y filas con las que las figuras salen mas grandes
@@ -90,15 +96,31 @@ end
 -- Pestanas y personajes
 --------------------------------------------------------------------------------
 local function CreateTabs(parent)
-    -- Personalizados va un poco separada de las categorias genericas y es algo mas ancha
-    local gap, apart, wider = 6, 14, 28
-    local width = math.min(170, (LEFT_W - apart - wider - gap * (#ns.TABS - 1)) / #ns.TABS)
+    -- Personalizados y Automatico van ligeramente separados de las categorias genericas
+    local gap, apart, wider = 6, 12, 24
+    local extraCount = 0
+    for _, tab in ipairs(ns.TABS) do
+        if tab.personal or tab.auto then extraCount = extraCount + 1 end
+    end
+    local width = math.min(168, (LEFT_W - apart * extraCount - wider * extraCount - gap * (#ns.TABS - 1)) / #ns.TABS)
+    local x = LEFT_X
     for i, tab in ipairs(ns.TABS) do
-        local button = UI.Button(parent, width + (tab.personal and wider or 0), 32, tab.name .. "  |cFF8E929B" .. tab.count .. "|r", function() SetView(tab) end)
-        button:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X + (i - 1) * (width + gap) + (tab.personal and i > 1 and apart or 0), -52)
+        if (tab.personal or tab.auto) and i > 1 then x = x + apart end
+        local w = width + ((tab.personal or tab.auto) and wider or 0)
+        local initial = tab.auto and tab.name or (tab.name .. "  |cFF8E929B" .. tab.count .. "|r")
+        local button = UI.Button(parent, w, 32, initial, function() SetView(tab) end)
+        button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -52)
         button.label:SetFontObject(GameFontHighlight)
         UI.Tip(button, tab.name, tab.desc)
-        UI.OnRefresh(function() button:SetSelected(view.tab == tab) end)
+        UI.OnRefresh(function()
+            button:SetSelected(view.tab == tab)
+            if tab.auto and ns.Auto then
+                local n = ns.Auto:CountConfigured()
+                local color = (ns.Auto:IsEnabled() and n > 0) and "|cFF6BD1CC" or "|cFF8E929B"
+                button.label:SetText(tab.name .. "  " .. color .. n .. "|r")
+            end
+        end)
+        x = x + w + gap
     end
 end
 
@@ -131,12 +153,12 @@ end
 -- Galeria
 --------------------------------------------------------------------------------
 local function IsInUse(item)
-    local db = ns:GetDB()
-    if db.mode ~= "custom" then return false end
+    local mode, left, right = ns:GetEffective()
+    if mode ~= "custom" then return false end
     if view.pick == "set" then
-        return db.leftArt == item.left.id and db.rightArt == item.right.id
+        return left == item.left and right == item.right
     end
-    return ns:GetArt(view.pick) == item
+    return (view.pick == "left" and left or right) == item
 end
 
 local function SetFigure(texture, art, side)
@@ -234,6 +256,11 @@ local function CreateGallery(parent)
     gallery:SetScript("OnMouseWheel", function(_, direction) ScrollTo(view.offset - direction) end)
 
     UI.OnRefresh(function()
+        if view.tab.auto then
+            gallery:Hide()
+            return
+        end
+        gallery:Show()
         local indent = view.tab.personal and LIST_W + GAP + 4 or 0
         local width, height = LEFT_W - indent, GALLERY_TOP - GALLERY_BOTTOM
         gallery:ClearAllPoints()
@@ -299,6 +326,216 @@ local function CreateGallery(parent)
 end
 
 --------------------------------------------------------------------------------
+-- Pestana Automatico (reglas por actitud, forma, montura, combate, zona, spec)
+--------------------------------------------------------------------------------
+local function CreateAutoPanel(parent, previewFn)
+    local panel = CreateFrame("Frame", nil, parent)
+    panel:SetPoint("TOPLEFT", parent, "TOPLEFT", LEFT_X, -94)
+    panel:SetSize(LEFT_W, 666)
+    panel:EnableMouseWheel(true)
+
+    local header = CreateFrame("Frame", nil, panel)
+    header:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
+    header:SetSize(LEFT_W, 60)
+    UI.Backdrop(header, "normal")
+
+    UI.Checkbox(header, 12, -8, L.AUTO_ENABLE, L.AUTO_ENABLE_TIP,
+        function() return ns.Auto and ns.Auto:IsEnabled() or false end,
+        function(value) if ns.Auto then ns.Auto:SetEnabled(value) end end)
+    UI.Text(header, "GameFontHighlightSmall", 16, -36, L.AUTO_HINT, "gray", LEFT_W - 150)
+
+    local clearAll = UI.Button(header, 118, 26, L.AUTO_CLEAR_ALL, function()
+        if ns.Auto then ns.Auto:ClearAllRules() end
+    end)
+    clearAll:SetPoint("TOPRIGHT", header, "TOPRIGHT", -12, -17)
+    UI.Tip(clearAll, L.AUTO_CLEAR_ALL, L.AUTO_CLEAR_ALL_TIP)
+
+    local LIST_TOP, LIST_H = -68, 598
+    local ROW_H, ROW_GAP = 48, 5
+    local VISIBLE = math.floor((LIST_H + ROW_GAP) / (ROW_H + ROW_GAP))
+
+    local list = CreateFrame("Frame", nil, panel)
+    list:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, LIST_TOP)
+    list:SetSize(LEFT_W, LIST_H)
+
+    local bar = CreateFrame("Slider", nil, list)
+    bar:SetOrientation("VERTICAL")
+    bar:SetPoint("TOPRIGHT", list, "TOPRIGHT", 0, 0)
+    bar:SetPoint("BOTTOMRIGHT", list, "BOTTOMRIGHT", 0, 0)
+    bar:SetWidth(10)
+    bar:SetValueStep(1)
+    bar:SetObeyStepOnDrag(true)
+    bar:EnableMouse(true)
+    local track = bar:CreateTexture(nil, "BACKGROUND")
+    track:SetAllPoints(bar)
+    track:SetColorTexture(0.12, 0.13, 0.15, 1)
+    local thumb = bar:CreateTexture(nil, "OVERLAY")
+    thumb:SetSize(10, 70)
+    thumb:SetColorTexture(0.66, 0.52, 0.26, 1)
+    bar:SetThumbTexture(thumb)
+
+    local rows, maxOffset, updating = {}, 0, false
+
+    local function ScrollTo(offset)
+        offset = math.max(0, math.min(maxOffset, math.floor(offset + 0.5)))
+        if offset ~= view.autoOffset then
+            view.autoOffset, view.hoverRule = offset, nil
+            UI.HideTip()
+            ns:RefreshPanel()
+        end
+    end
+    bar:SetScript("OnValueChanged", function(_, value)
+        if not updating then ScrollTo(value) end
+    end)
+    panel:SetScript("OnMouseWheel", function(_, direction) ScrollTo(view.autoOffset - direction) end)
+
+    local function DescribeRule(rule)
+        if not rule then return L.AUTO_NONE, "gray" end
+        if rule.mode == "default" then return L.SHOW_BLIZZARD, "gold" end
+        if rule.mode == "hidden" then return L.SHOW_NONE, "gold" end
+        local left, right = ns.ART[rule.left], ns.ART[rule.right]
+        if left and right and left.preset == right.preset and left == left.preset.left and right == right.preset.right then
+            return left.preset.name, "white"
+        end
+        return L.MIXED, "white"
+    end
+
+    for i = 1, VISIBLE do
+        local row = CreateFrame("Frame", nil, list)
+        row:SetHeight(ROW_H)
+        row:EnableMouse(true)
+        UI.Backdrop(row, "normal")
+
+        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(32, 32)
+        row.icon:SetPoint("LEFT", row, "LEFT", 10, 0)
+        row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        row.name = UI.Text(row, "GameFontHighlight", 50, -8, "", "white", 220)
+        row.sub = UI.Text(row, "GameFontHighlightSmall", 50, -26, "", "gray", 220)
+
+        row.leftTex = row:CreateTexture(nil, "ARTWORK")
+        row.leftTex:SetSize(38, 38)
+        row.leftTex:SetPoint("LEFT", row, "LEFT", 276, 0)
+        row.rightTex = row:CreateTexture(nil, "ARTWORK")
+        row.rightTex:SetSize(38, 38)
+        row.rightTex:SetPoint("LEFT", row, "LEFT", 316, 0)
+
+        row.assigned = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.assigned:SetPoint("LEFT", row, "LEFT", 364, 0)
+        row.assigned:SetWidth(175)
+        row.assigned:SetJustifyH("LEFT")
+
+        row.useBtn = UI.Button(row, 108, 26, L.AUTO_USE_CURRENT, function()
+            if row.def and ns.Auto then ns.Auto:SaveCurrentToRule(row.def.key) end
+        end)
+        row.useBtn:SetPoint("RIGHT", row, "RIGHT", -78, 0)
+        UI.Tip(row.useBtn, L.AUTO_USE_CURRENT, L.AUTO_USE_TIP)
+
+        row.clearBtn = UI.Button(row, 62, 26, L.AUTO_CLEAR, function()
+            if row.def and ns.Auto then ns.Auto:ClearRule(row.def.key) end
+        end)
+        row.clearBtn:SetPoint("RIGHT", row, "RIGHT", -10, 0)
+
+        row:SetScript("OnEnter", function(self)
+            if self.rule and self.def then
+                view.hoverRule = { rule = self.rule, def = self.def }
+                previewFn()
+            end
+        end)
+        row:SetScript("OnLeave", function(self)
+            if view.hoverRule and view.hoverRule.def == self.def then
+                view.hoverRule = nil
+                previewFn()
+            end
+        end)
+
+        rows[i] = row
+    end
+
+    UI.OnRefresh(function()
+        local show = view.tab and view.tab.auto and true or false
+        panel:SetShown(show)
+        if not show or not ns.Auto then return end
+
+        local defs = ns.Auto:GetDefinitions()
+        local activeKey = ns.Auto:GetActiveRuleKey()
+        local enabled = ns.Auto:IsEnabled()
+        local scrolls = #defs > VISIBLE
+        local rowW = LEFT_W - (scrolls and 16 or 0)
+        maxOffset = math.max(0, #defs - VISIBLE)
+        view.autoOffset = math.min(view.autoOffset, maxOffset)
+
+        bar:SetShown(scrolls)
+        if scrolls then
+            updating = true
+            bar:SetMinMaxValues(0, maxOffset)
+            bar:SetValue(view.autoOffset)
+            updating = false
+        end
+
+        clearAll:SetShown(ns.Auto:CountConfigured() > 0)
+
+        for i = 1, VISIBLE do
+            local idx = view.autoOffset + i
+            local def = defs[idx]
+            local row = rows[i]
+            row.def = def
+            row:SetShown(def ~= nil)
+            if def then
+                local rule = ns.Auto:GetRule(def.key)
+                row.rule = rule
+                row:ClearAllPoints()
+                row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(i - 1) * (ROW_H + ROW_GAP))
+                row:SetSize(rowW, ROW_H)
+
+                row.icon:SetTexture(def.icon)
+                row.name:SetText(def.label)
+
+                local isWinning = enabled and activeKey == def.key
+                local isTrueNow = def.isActive()
+                if isWinning then
+                    row:SetLook("selected")
+                    row.sub:SetText(L.AUTO_ACTIVE_NOW)
+                    UI.Color(row.sub, "teal")
+                elseif isTrueNow then
+                    row:SetLook("hover")
+                    row.sub:SetText(L.AUTO_COND_TRUE)
+                    UI.Color(row.sub, "gold")
+                else
+                    row:SetLook("normal")
+                    row.sub:SetText(L.AUTO_PRIORITY:format(idx))
+                    UI.Color(row.sub, "gray")
+                end
+
+                local labelText, labelColor = DescribeRule(rule)
+                row.assigned:SetText(labelText)
+                UI.Color(row.assigned, labelColor)
+
+                local hasCustom = rule and rule.mode == "custom" and ns.ART[rule.left] and ns.ART[rule.right]
+                row.leftTex:SetShown(hasCustom and true or false)
+                row.rightTex:SetShown(hasCustom and true or false)
+                if hasCustom then
+                    SetFigure(row.leftTex, ns.ART[rule.left], "left")
+                    SetFigure(row.rightTex, ns.ART[rule.right], "right")
+                    row.assigned:ClearAllPoints()
+                    row.assigned:SetPoint("LEFT", row, "LEFT", 364, 0)
+                    row.assigned:SetWidth(rowW - 364 - 196)
+                else
+                    row.assigned:ClearAllPoints()
+                    row.assigned:SetPoint("LEFT", row, "LEFT", 276, 0)
+                    row.assigned:SetWidth(rowW - 276 - 196)
+                end
+
+                row.clearBtn:SetShown(rule ~= nil)
+            end
+        end
+    end)
+
+    return panel
+end
+
+--------------------------------------------------------------------------------
 -- Vista previa
 --------------------------------------------------------------------------------
 local function CreateStage(parent)
@@ -336,11 +573,19 @@ local function CreateStage(parent)
 
     -- Sin nada bajo el raton ensena lo que esta puesto; si no, como quedaria
     local function Preview()
-        local db, item = ns:GetDB(), view.hover
-        local left, right = ns:GetArt("left"), ns:GetArt("right")
+        local db, item, hoverRule = ns:GetDB(), view.hover, view.hoverRule
+        local mode, left, right, activeDef = ns:GetEffective()
         local current = left.preset == right.preset and left == left.preset.left and right == right.preset.right and left.preset or nil
         local newLeft, newRight = left, right
-        if item then
+        local previewMode = mode
+        if hoverRule and hoverRule.rule then
+            previewMode = hoverRule.rule.mode
+            if previewMode == "custom" then
+                newLeft = ns.ART[hoverRule.rule.left] or left
+                newRight = ns.ART[hoverRule.rule.right] or right
+            end
+        elseif item then
+            previewMode = "custom"
             if view.pick == "set" then
                 newLeft, newRight = item.left, item.right
             elseif view.pick == "left" then
@@ -350,22 +595,38 @@ local function CreateStage(parent)
             end
         end
 
-        local isNew = newLeft ~= left or newRight ~= right
-        local preset = isNew and view.pick == "set" and item or not isNew and current or nil
-        if isNew then
+        local isNew = (hoverRule ~= nil) or (newLeft ~= left or newRight ~= right)
+        local preset = (newLeft.preset == newRight.preset and newLeft == newLeft.preset.left and newRight == newRight.preset.right and newLeft.preset)
+            or (isNew and not hoverRule and view.pick == "set" and item)
+            or (not isNew and current) or nil
+
+        if hoverRule then
+            status:SetText(L.AUTO_STAGE_RULE:format(hoverRule.def.label))
+            UI.Color(status, "teal")
+        elseif isNew then
             status:SetText(L.PREVIEW)
             UI.Color(status, "teal")
+        elseif activeDef then
+            status:SetText(L.AUTO_STAGE_ACTIVE:format(activeDef.label))
+            UI.Color(status, "teal")
         else
-            status:SetText(db.mode == "custom" and L.NOW or L.SHOW_TITLE .. ": " .. (db.mode == "default" and L.SHOW_BLIZZARD or L.SHOW_NONE))
-            UI.Color(status, db.mode == "custom" and "gold" or "gray")
+            status:SetText(mode == "custom" and L.NOW or L.SHOW_TITLE .. ": " .. (mode == "default" and L.SHOW_BLIZZARD or L.SHOW_NONE))
+            UI.Color(status, mode == "custom" and "gold" or "gray")
         end
-        title:SetText(preset and preset.name or L.MIXED)
-        desc:SetText(preset and preset.desc or "")
+
+        if previewMode ~= "custom" then
+            title:SetText(previewMode == "default" and L.SHOW_BLIZZARD or L.SHOW_NONE)
+            desc:SetText("")
+        else
+            title:SetText(preset and preset.name or L.MIXED)
+            desc:SetText(preset and preset.desc or "")
+        end
 
         for side, art in pairs({ left = newLeft, right = newRight }) do
             local _, _, _, flip = ns:GetFit(side, art.id)
             ns.Effects:Show(figures[side], figures[side].tex, art, ns:ShouldFlip(art, side, flip), FIGURE, db.animate)
-            names[side]:SetText(art.name)
+            figures[side]:SetShown(previewMode == "custom")
+            names[side]:SetText(previewMode == "custom" and art.name or "")
         end
     end
     UI.OnRefresh(Preview)
@@ -569,15 +830,22 @@ local function CreateWindow()
     close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -8)
 
     CreateTabs(f)
-    UI.Choice(f, LEFT_X, -94, 372, 26, {
+    local pickButtons = UI.Choice(f, LEFT_X, -94, 372, 26, {
         { "set", L.PICK_SET, L.PICK_SET_TIP }, { "left", L.PICK_LEFT, L.PICK_LEFT_TIP }, { "right", L.PICK_RIGHT, L.PICK_RIGHT_TIP },
     }, function() return view.pick end, SetPick)
     local desc = UI.Text(f, "GameFontHighlightSmall", LEFT_X + 384, -101, "", "gray", LEFT_W - 384, "RIGHT")
-    UI.OnRefresh(function() desc:SetText(view.tab.desc) end)
+    UI.OnRefresh(function()
+        local isAuto = view.tab and view.tab.auto and true or false
+        for _, btn in ipairs(pickButtons) do btn:SetShown(not isAuto) end
+        desc:SetShown(not isAuto)
+        if not isAuto then desc:SetText(view.tab.desc) end
+    end)
 
     CreateCharacterList(f)
     local gallery = CreateGallery(f)
-    gallery.preview = CreateStage(f)
+    local previewFn = CreateStage(f)
+    gallery.preview = previewFn
+    CreateAutoPanel(f, previewFn)
     CreateSettings(f)
     CreateGrip(f)
 
@@ -586,8 +854,18 @@ local function CreateWindow()
         ViewCurrent()
         ns:RefreshPanel()
     end)
-    f:SetScript("OnHide", UI.HideTip)
+    f:SetScript("OnHide", function()
+        UI.HideTip()
+        if ns.autoManualPreview then
+            ns.autoManualPreview = nil
+            ns:Apply()
+        end
+    end)
     return f
+end
+
+function ns:IsPanelOpen()
+    return (window and window:IsShown()) and true or false
 end
 
 function ns:RefreshPanel()
