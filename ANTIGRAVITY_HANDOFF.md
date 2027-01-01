@@ -8,7 +8,7 @@
 
 ## 1. Resumen del proyecto
 
-**PeixeEndCaps** (v2.5.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
+**PeixeEndCaps** (v2.6.0) es un addon para **World of Warcraft: Forever** (cliente `1.60.1`, `## Interface: 16001`) que cambia los grifos de los lados de la barra de acción por otras figuras. Hay **diseños genéricos** (por categorías de estilo) y **diseños personalizados** (hechos para un personaje concreto).
 
 - **Repositorio GitHub:** https://github.com/dvdcruz94-nereida/PeixeEndCaps (rama `main`).
 - **Colaboramos dos personas:** haz siempre `git pull` antes de tocar nada y otra vez antes de `git push`.
@@ -68,7 +68,7 @@
 - Las capas de efectos pueden ser más pequeñas (256×256), siempre potencia de 2.
 
 ### C) Un set genérico
-1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga` (el siguiente número libre es el **25**; del **101** al **123** son los personalizados de la manada).
+1. Copia las imágenes a `Textures/` como `setN_left.tga` y `setN_right.tga` (el siguiente número libre es el **30**; del **101** al **123** son los personalizados de la manada).
 2. Añade una entrada **al final** de `ns.SETS`, en `Sets.lua`:
    ```lua
    {

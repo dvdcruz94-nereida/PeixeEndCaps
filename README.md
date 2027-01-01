@@ -16,6 +16,11 @@ Addon para **World of Warcraft: Forever** (`1.60.1`) que cambia los grifos de lo
 
 **Clásicos** (11 sets): estatuas de bronce y plata, como los grifos originales. Murlocs (con escudo, de furia y señores de la guerra), tauren, orcos, trolls, no-muertos, emblemas de la Horda, dragones con jinete murloc, ogros y lobos de guerra.
 
+**Temáticos animados** (3 sets genéricos nuevos en sus propias pestañas):
+- **Fantasía:** Camino al Cadáver (fantasma con farolillo espectral + Ángel de la Resurrección, ideal para el modo automático de Muerto/Fantasma).
+- **Cómic:** ¡El Tiempo es Oro! (goblin banquero mordiendo moneda + mercader con cofre del tesoro).
+- **Artísticos:** Descanso en la Posada (tauren dormilón + murloc con peluche en acuarela cálida, con **ZZZ** flotantes animadas — ideal para el modo automático de Ciudad/Descansando).
+
 **Personalizados**: diseños hechos para un personaje concreto, que puede usar cualquiera. Se elige primero el personaje.
 
 - **Nonteño Maná** (9 sets, todos con movimiento): Luz y Sombra, Los dos loas, Antes y después, OOM, El gran robo del maná, El santo troll, La gran ola de maná, Torneo de caracoles y Teatro de sombras.
@@ -78,7 +83,7 @@ Addon for **World of Warcraft: Forever** that replaces the gryphons at the ends 
 - **Mix freely**: a full set, or a different figure on each side.
 - **Put them where you want**: with the sliders or by dragging them on the bar. Each figure remembers its size and position.
 - **Automatic switching**: in the **Auto** tab, assign different figures per class stance/form/stealth/aura, specialization, mount, combat, resting, raid, dungeon, PvP, or dead/ghost.
-- **Classic** (11 bronze and silver sets) and **Custom** (38 animated sets made for 15 specific characters, which anyone can use).
+- **Classic** (11 bronze and silver sets), **Animated Generic Sets** (3 new full-color sets across **Fantasy**, **Comic** and **Artistic**: Corpse Run ghost & Spirit Healer, Time Is Money greedy goblins, and Rested at the Inn with animated floating ZZZ), and **Custom** (38 animated sets made for 15 specific characters, which anyone can use).
 
 Open it with `/peixe`, the **minimap button** (which you can hide) or **Esc → Options → AddOns**. Drag the panel to move it and its bottom right corner to resize it. Other commands: `/peixe move | auto | default | hide | motion | minimap | reset`. For macros, use the number shown in the panel: `/peixe 7`, `/peixe p3`, `/peixe left 5`, `/peixe right p4`, `/peixe both 9`.
 

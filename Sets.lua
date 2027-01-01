@@ -120,4 +120,69 @@ ns.SETS = {
         left  = { file = "set11_left", name = { es = "Lobo de Guerra: Busto Acorazado Encadenado", en = "War Wolf: Chained Armored Bust" } },
         right = { file = "set11_right", name = { es = "Lobo de Guerra: Busto Rugiente con Barda", en = "War Wolf: Roaring Barded Bust" } },
     },
+    {
+        id = "caminocadaver", category = "fantasia",
+        name = { es = "Camino al Cadáver", en = "Corpse Run" },
+        desc = { es = "Fantasma con farolillo espectral + Ángel de la Resurrección", en = "Lantern-bearing ghost + Mystical Spirit Healer" },
+        left  = {
+            file = "set27_left",
+            name = { es = "Fantasma: Camino al Cadáver con Farolillo", en = "Ghost: Lantern Corpse Run" },
+            fx = {
+                { kind = "glow", file = "set27_left_fx1", min = 0.25, max = 0.85, period = 2.6 },
+                { kind = "motes", x = 34, y = 78, w = 44, rise = 45, n = 5, size = 4.5, period = 3.8, color = { 0.35, 0.96, 0.92 } },
+            },
+        },
+        right = {
+            file = "set27_right",
+            name = { es = "Ángel de la Resurrección: Espíritu del Cementerio", en = "Spirit Healer: Graveyard Angel" },
+            fx = {
+                { kind = "glow", file = "set27_right_fx1", min = 0.30, max = 0.90, period = 3.0 },
+                { kind = "motes", x = 50, y = 84, w = 68, rise = 55, n = 6, size = 4.2, period = 4.2, color = { 0.55, 0.94, 1.00 } },
+            },
+        },
+    },
+    {
+        id = "tiempoesoro", category = "comic",
+        name = { es = "¡El Tiempo es Oro!", en = "Time Is Money!" },
+        desc = { es = "Goblin banquero mordiendo moneda + Mercader con cofre del tesoro", en = "Coin-biting goblin banker + Treasure-juggling goblin merchant" },
+        left  = {
+            file = "set28_left",
+            name = { es = "Goblin Banquero: Mordiendo el Oro", en = "Goblin Banker: Biting the Gold" },
+            fx = {
+                { kind = "glow", file = "set28_left_fx1", min = 0.12, max = 0.62, period = 2.1 },
+                { kind = "motes", x = 46, y = 86, w = 54, rise = 24, n = 5, size = 4.6, period = 2.4, color = { 1.00, 0.88, 0.30 } },
+            },
+        },
+        right = {
+            file = "set28_right",
+            name = { es = "Goblin Mercader: Lluvia de Monedas", en = "Goblin Merchant: Rain of Coins" },
+            fx = {
+                { kind = "glow", file = "set28_right_fx1", min = 0.12, max = 0.65, period = 2.0 },
+                { kind = "motes", x = 64, y = 76, w = 40, rise = 28, n = 5, size = 4.6, period = 2.3, color = { 1.00, 0.90, 0.35 } },
+            },
+        },
+    },
+    {
+        id = "descansoposada", category = "artisticos",
+        name = { es = "Descanso en la Posada", en = "Rested at the Inn" },
+        desc = { es = "Tauren dormilón con vela + Murloc con peluche y ZZZ animadas", en = "Sleepy Tauren with candle + Plush-hugging Murloc with animated ZZZ" },
+        left  = {
+            file = "set29_left",
+            name = { es = "Tauren Descansado: Siesta con Vela (ZZZ)", en = "Rested Tauren: Candlelight Nap (ZZZ)" },
+            fx = {
+                { kind = "glow", file = "set29_left_fx1", min = 0.30, max = 0.85, period = 1.9 },
+                { kind = "motes", file = "fx_zeta", blend = "BLEND", x = 31, y = 40, w = 10, rise = 28, n = 3, size = 6.5, period = 4.5, color = { 0.65, 0.88, 1.00 } },
+                { kind = "motes", x = 21, y = 70, w = 6, rise = 16, n = 2, size = 3.2, period = 3.2, color = { 1.00, 0.82, 0.40 } },
+            },
+        },
+        right = {
+            file = "set29_right",
+            name = { es = "Murloc Descansado: Siesta con Peluche (ZZZ)", en = "Rested Murloc: Plush-Fish Nap (ZZZ)" },
+            fx = {
+                { kind = "glow", file = "set29_right_fx1", min = 0.30, max = 0.85, period = 2.1 },
+                { kind = "motes", file = "fx_zeta", blend = "BLEND", x = 64, y = 44, w = 10, rise = 28, n = 3, size = 6.5, period = 4.8, color = { 0.65, 0.88, 1.00 } },
+                { kind = "motes", x = 76, y = 66, w = 8, rise = 15, n = 2, size = 3.2, period = 3.4, color = { 1.00, 0.80, 0.38 } },
+            },
+        },
+    },
 }

@@ -10,7 +10,7 @@ end
 
 local L, T = ns.L, ns.T
 
-ns.VERSION = "2.5.0"
+ns.VERSION = "2.6.0"
 ns.TEX_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Textures\\"
 
 --------------------------------------------------------------------------------
